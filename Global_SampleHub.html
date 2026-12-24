@@ -2388,6 +2388,30 @@ function exportActivityCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='Global_SampleHub_Activity.csv';a.click();URL.revokeObjectURL(a.href);
 }
 init();
+
+/* Shared data: loads data.json from the same GitHub Pages folder */
+async function loadSharedData(){
+  try{
+    const res=await fetch('./data.json',{cache:'no-store'});
+    if(!res.ok)return;
+    const p=await res.json();
+    if(!Array.isArray(p.samples)||!Array.isArray(p.users)||!p.master)return;
+    const stamp=p.exportedAt+'|'+p.samples.length;
+    if(localStorage.getItem('gsh_shared_stamp')===stamp)return;
+    if(samples.length && !confirm(`Shared data (${p.exportedAt}) is available. Replace this PC's data with it? Unexported changes on this PC will be lost.`))return;
+    const keepUser=currentUserId;
+    samples=p.samples;
+    master=Object.assign(structuredClone(DEFAULT_MASTER),p.master);
+    users=p.users;
+    notifications=Array.isArray(p.notifications)?p.notifications:[];
+    visibilityDays=p.visibilityDays||'15';
+    currentUserId=users.some(u=>u.id===keepUser)?keepUser:(users[0]?.id||'admin');
+    saveAll();
+    localStorage.setItem('gsh_shared_stamp',stamp);
+    init();
+  }catch(err){console.warn('Shared data not loaded:',err);}
+}
+loadSharedData();
 </script>
 </body>
 </html>

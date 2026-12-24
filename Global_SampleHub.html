@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Global SampleHub v8</title>
+<title>Global SampleHub</title>
 <style>
 :root{--navy:#102744;--blue:#1769aa;--cyan:#20b8c5;--bg:#f3f6fa;--ink:#1c2c40;--muted:#64758a;--line:#dde5ef;--white:#fff;--green:#15966b;--amber:#d58a16;--red:#d64d55}
 *{box-sizing:border-box}
@@ -32,7 +32,12 @@ button,.btn{cursor:pointer;border:0;border-radius:7px;padding:7px 11px;backgroun
 .cards{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:9px;margin:10px 0}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px}.card label{font-size:11px;color:var(--muted);display:block}.card strong{font-size:21px;display:block;margin-top:2px}.card .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;background:var(--cyan)}
 .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.panel h3{margin:0 0 9px;font-size:14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.filters input,.filters select,input,select,textarea{border:1px solid #cfdbe8;border-radius:6px;padding:7px 8px;background:#fff;color:var(--ink);font:inherit;min-width:0;font-size:12px}.filters input{min-width:220px;flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.filters input,.filters select,input,select,textarea{border:1px solid #cfdbe8;border-radius:6px;padding:7px 8px;background:#fff;color:var(--ink);font:inherit;min-width:0;font-size:12px}.filters input#univSearch{min-width:220px;flex:1}
+input::placeholder,textarea::placeholder{color:#94a3b8;font-style:italic}
+.date-filter-group{display:inline-flex;align-items:center;gap:5px;background:#f4f7fb;border:1px solid #d5e0ec;border-radius:7px;padding:3px 7px;flex-wrap:wrap}
+.date-filter-group label{font-size:11px;font-weight:700;color:#485b72}
+.date-filter-group input[type="date"]{padding:4px 6px;min-width:128px;font-size:11px}
+.date-filter-group select{padding:4px 6px;font-size:11px}
 table{width:100%;border-collapse:collapse}th,td{padding:6px 7px;border-bottom:1px solid #edf1f5;text-align:left;font-size:11px;vertical-align:middle}th{color:#5e7086;background:#f7f9fc;font-weight:700;position:sticky;top:0;z-index:2}tr:hover td{background:#fbfdff}
 .tablewrap{overflow:auto;max-height:68vh;border:1px solid #eef2f7;border-radius:8px}
 .tablewrap.fit-page{overflow-x:hidden;overflow-y:auto}
@@ -42,6 +47,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:6px 7px;border-bottom:1p
 .tablewrap.scroll-x th,.tablewrap.scroll-x td{white-space:nowrap}
 .sketch{width:38px;height:38px;border-radius:6px;object-fit:cover;border:1px solid #cfdbe8;background:#f8fafc;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#475569;font-weight:700;flex-shrink:0;cursor:pointer}
 .sketch.paste-zone:focus{outline:2px solid var(--blue);box-shadow:0 0 0 3px #1769aa33}
+.id-link{cursor:pointer;color:var(--blue);text-decoration:underline;font-weight:800}
 .badge{display:inline-block;padding:2px 6px;border-radius:20px;font-size:10px;font-weight:700;background:#edf2f7;color:#4c5e72}.b-green{background:#e3f6ee;color:#117b56}.b-amber{background:#fff3dc;color:#99600a}.b-red{background:#ffe8e9;color:#b3343d}.b-blue{background:#e6f1fc;color:#145e98}
 .status-click{cursor:pointer}
 .cur-note{display:block;font-size:10px;color:#475569;margin-top:2px;line-height:1.2}
@@ -60,7 +66,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:6px 7px;border-bottom:1p
 .stage-meta div{background:#f7f9fc;border-radius:6px;padding:5px 4px}
 .stage-meta span{display:block;font-size:10px;color:var(--muted)}
 .stage-meta b{font-size:13px}
-.modal{display:none;position:fixed;inset:0;background:#0c1b2c99;z-index:40;align-items:center;justify-content:center;padding:12px}.modal.open{display:flex}.dialog{background:#fff;border-radius:12px;width:min(960px,100%);max-height:92vh;overflow:auto;padding:16px}
+.modal{display:none;position:fixed;inset:0;background:#0c1b2c99;z-index:40;align-items:center;justify-content:center;padding:12px}.modal.open{display:flex}.dialog{background:#fff;border-radius:12px;width:min(1040px,100%);max-height:92vh;overflow:auto;padding:16px}
 .formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.field label{display:block;font-size:11px;font-weight:700;color:#56687e;margin:0 0 3px}.field input,.field select,.field textarea{width:100%}.field.full{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px;flex-wrap:wrap}
 .stage-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f5;flex-wrap:wrap}
 .stage-controls{display:flex;flex-direction:column;gap:5px;min-width:min(380px,100%);flex:1}
@@ -87,8 +93,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:6px 7px;border-bottom:1p
 </head>
 <body>
 <header>
-  <div class="brand">Global SampleHub v8<small>ONE PLATFORM · SIX FACTORIES · AUTO-ASSIGN &amp; FIT REGISTER</small></div>
+  <div class="brand">Global SampleHub<small>ONE PLATFORM FOR ALL SAMPLE ROOM</small></div>
   <div class="topright">
+    <select id="visibilityDays" onchange="onVisibilityDaysChange()" title="Hide records submitted older than selected window">
+      <option value="7">Visible: 7 Days</option>
+      <option value="15">Visible: 15 Days</option>
+      <option value="30">Visible: 30 Days</option>
+      <option value="365">Visible: 1 Year</option>
+      <option value="all">Visible: All Time</option>
+    </select>
     <select id="factoryScope" onchange="onFactoryScopeChange()"></select>
     <select id="userSelect" onchange="onUserChange()"></select>
     <button class="hide-tv" onclick="openScanModal()">📷 Scan</button>
@@ -160,56 +173,62 @@ const PERMISSION_KEYS=[
 ];
 
 const DEFAULT_BASIC_COLS=[
-  'sketch_id','factory','requester','buyer_style','type','size_qty','color','req','due','status','current','action'
+  'sketch_id','factory','requester','buyer_style','div_cat','type','size_qty','color','req_due','submission','status','current','action'
 ];
 
 const ALL_COLUMNS=[
-  {key:'sketch_id',label:'Sketch/ID',width:'10%'},
-  {key:'factory',label:'Fty',width:'5%'},
-  {key:'requester',label:'Requester',width:'8%'},
-  {key:'coord',label:'Coord',width:'7%'},
-  {key:'buyer_style',label:'Buyer / Style',width:'19%'},
-  {key:'type',label:'Type',width:'7%'},
-  {key:'size_qty',label:'Size / Qty',width:'7%'},
-  {key:'color',label:'Color',width:'7%'},
-  {key:'fabric',label:'Fabric Composition',width:'10%'},
-  {key:'smv',label:'SMV',width:'5%'},
-  {key:'req',label:'Req',width:'8%'},
-  {key:'due',label:'Due',width:'8%'},
-  {key:'status',label:'Status',width:'7%'},
-  {key:'current',label:'Current',width:'9%'},
-  {key:'doc_mer',label:'Merchant',width:'6%'},
-  {key:'doc_ptn',label:'Pattern',width:'5%'},
-  {key:'doc_qc',label:'QC',width:'7%'},
-  ...WORK_STAGES.map(st=>({key:'stage_'+st,label:STAGE_LABELS[st],width:'9%'})),
-  {key:'risk',label:'Risk Analysis',width:'6%'},
-  {key:'action',label:'Action',width:'5%'}
+  {key:'sketch_id',label:'Sketch/ID',pickerLabel:'Sketch / ID',width:'10%'},
+  {key:'factory',label:'Fty',pickerLabel:'Factory',width:'5%'},
+  {key:'requester',label:'Requester',pickerLabel:'Requester',width:'8%'},
+  {key:'coord',label:'Coord',pickerLabel:'Coordinator Review',width:'7%'},
+  {key:'buyer_style',label:'Buyer / Style',pickerLabel:'Buyer / Style',width:'16%'},
+  {key:'div_cat',label:'Div / Cat',pickerLabel:'Division / Category',width:'9%'},
+  {key:'season',label:'Season',pickerLabel:'Season',width:'6%'},
+  {key:'type',label:'Type',pickerLabel:'Sample Type',width:'7%'},
+  {key:'wash',label:'Wash',pickerLabel:'Wash (Yes/No)',width:'5%'},
+  {key:'size_qty',label:'Size / Qty',pickerLabel:'Size / Qty',width:'7%'},
+  {key:'color',label:'Color',pickerLabel:'Color',width:'6%'},
+  {key:'fabric',label:'Fabric Composition',pickerLabel:'Fabric Composition',width:'10%'},
+  {key:'smv',label:'SMV',pickerLabel:'SMV',width:'5%'},
+  {key:'req_due',label:'Req / Due',pickerLabel:'Req / Due Dates',width:'10%'},
+  {key:'submission',label:'Submission',pickerLabel:'Submission Date (Req→Sub Days)',width:'9%'},
+  {key:'status',label:'Status',pickerLabel:'Tracking Status',width:'7%'},
+  {key:'current',label:'Current',pickerLabel:'Current Stage',width:'9%'},
+  {key:'doc_mer',label:'Merchant',pickerLabel:'Docs: Merchant (TP/TM)',width:'6%'},
+  {key:'doc_ptn',label:'Pattern',pickerLabel:'Docs: Pattern (P&S)',width:'5%'},
+  {key:'doc_qc',label:'QC',pickerLabel:'Docs: QA (BW/AW/ER)',width:'7%'},
+  ...WORK_STAGES.map(st=>({key:'stage_'+st,label:STAGE_LABELS[st],pickerLabel:`Stage: ${STAGE_LABELS[st]}`,width:'9%'})),
+  {key:'risk',label:'Risk Analysis',pickerLabel:'Risk Analysis (RA)',width:'6%'},
+  {key:'action',label:'Action',pickerLabel:'Action Button',width:'5%'}
 ];
 
 const DEFAULT_USERS=[
-  {id:'admin',name:'Admin / Manager (Full Access)',role:'Admin',factories:['ALL'],isAdmin:true,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,true]))},
-  {id:'mgr_susantha',name:'Susantha (Manager)',role:'Manager',factories:['CIPL'],isAdmin:true,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,true]))},
-  {id:'mgr_athula',name:'Athula (Manager)',role:'Manager',factories:['CIPL'],isAdmin:true,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,true]))},
-  {id:'mgr_shamim',name:'Shamim (Manager)',role:'Manager',factories:['CIPL'],isAdmin:true,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,true]))},
-  {id:'coord_shafiqul',name:'Shafiqul (Coordinator)',role:'Coordinator',factories:['CIPL'],isAdmin:false,perms:{coord_accept:true,assign_task:true,upload_tp:true,upload_tm:true,risk_report:true}},
-  {id:'ptn_shakti',name:'Shakti (Pattern)',role:'Pattern',factories:['CIPL'],isAdmin:false,perms:{upload_ptn:true,stage_Pattern:true}},
-  {id:'ptn_shahizal',name:'Shahizal (Pattern)',role:'Pattern',factories:['CIPL'],isAdmin:false,perms:{upload_ptn:true,stage_Pattern:true}},
-  {id:'ptn_tanjil',name:'Tanjil (Pattern)',role:'Pattern',factories:['CIPL'],isAdmin:false,perms:{upload_ptn:true,stage_Pattern:true}},
-  {id:'cut_delowar',name:'Delowar (Cutting)',role:'Cutting',factories:['CIPL'],isAdmin:false,perms:{stage_Cutting:true}},
-  {id:'sew_shaalam',name:'ShaAlam (Sewing)',role:'Sewing',factories:['CIPL'],isAdmin:false,perms:{stage_Sewing:true}},
-  {id:'sew_mizan',name:'Mizan (Sewing)',role:'Sewing',factories:['CIPL'],isAdmin:false,perms:{stage_Sewing:true}},
-  {id:'wash_ashik',name:'Ashik (Washing)',role:'Washing',factories:['CIPL'],isAdmin:false,perms:{upload_aw:true,stage_Washing:true}},
-  {id:'fin_wali',name:'Wali (Finishing)',role:'Finishing',factories:['CIPL'],isAdmin:false,perms:{stage_Finishing:true}},
-  {id:'fin_rustum',name:'Rustum (Finishing)',role:'Finishing',factories:['CIPL'],isAdmin:false,perms:{stage_Finishing:true}},
-  {id:'fin_shamim',name:'Shamim (Finishing)',role:'Finishing',factories:['CIPL'],isAdmin:false,perms:{stage_Finishing:true}},
-  {id:'qc1',name:'Ashraful QA (QC)',role:'BeforeWashQA',factories:['ALL'],isAdmin:false,perms:{upload_bw:true,upload_aw:true,upload_er:true,stage_BeforeWashQA:true,stage_FinalQA:true,approve_sample:true}},
-  {id:'merch_mrch4',name:'Mrch4 (Merchandiser)',role:'Merchandiser',factories:['CIPL'],isAdmin:false,perms:{requisition:true,upload_tp:true,upload_tm:true,risk_report:true,stage_Dispatch:true,approve_sample:true}},
-  {id:'merch_mrch6',name:'Mrch6 (Merchandiser)',role:'Merchandiser',factories:['CIPL'],isAdmin:false,perms:{requisition:true,upload_tp:true,upload_tm:true,risk_report:true,stage_Dispatch:true,approve_sample:true}},
-  {id:'merch_eubd',name:'EUbd (Merchandiser)',role:'Merchandiser',factories:['CIPL'],isAdmin:false,perms:{requisition:true,upload_tp:true,upload_tm:true,risk_report:true,stage_Dispatch:true,approve_sample:true}}
+  {id:'admin',name:'Admin / Manager (Full Access)',role:'Admin',factories:['ALL'],isAdmin:true,adminApproved:true,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,true]))},
+  {id:'mgr_susantha',name:'Susantha (Manager)',role:'Manager',factories:['CIPL'],isAdmin:false,adminApproved:false,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,p.key!=='admin_panel']))},
+  {id:'mgr_athula',name:'Athula (Manager)',role:'Manager',factories:['CIPL'],isAdmin:false,adminApproved:false,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,p.key!=='admin_panel']))},
+  {id:'mgr_shamim',name:'Shamim (Manager)',role:'Manager',factories:['CIPL'],isAdmin:false,adminApproved:false,perms:Object.fromEntries(PERMISSION_KEYS.map(p=>[p.key,p.key!=='admin_panel']))},
+  {id:'coord_shafiqul',name:'Shafiqul (Coordinator)',role:'Coordinator',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{coord_accept:true,assign_task:true,upload_tp:true,upload_tm:true,risk_report:true}},
+  {id:'ptn_shakti',name:'Shakti (Pattern)',role:'Pattern',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{upload_ptn:true,stage_Pattern:true}},
+  {id:'ptn_shahizal',name:'Shahizal (Pattern)',role:'Pattern',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{upload_ptn:true,stage_Pattern:true}},
+  {id:'ptn_tanjil',name:'Tanjil (Pattern)',role:'Pattern',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{upload_ptn:true,stage_Pattern:true}},
+  {id:'cut_delowar',name:'Delowar (Cutting)',role:'Cutting',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{stage_Cutting:true}},
+  {id:'sew_shaalam',name:'ShaAlam (Sewing)',role:'Sewing',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{stage_Sewing:true}},
+  {id:'sew_mizan',name:'Mizan (Sewing)',role:'Sewing',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{stage_Sewing:true}},
+  {id:'wash_ashik',name:'Ashik (Washing)',role:'Washing',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{upload_aw:true,stage_Washing:true}},
+  {id:'fin_wali',name:'Wali (Finishing)',role:'Finishing',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{stage_Finishing:true}},
+  {id:'fin_rustum',name:'Rustum (Finishing)',role:'Finishing',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{stage_Finishing:true}},
+  {id:'fin_shamim',name:'Shamim (Finishing)',role:'Finishing',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{stage_Finishing:true}},
+  {id:'qc1',name:'Ashraful QA (QC)',role:'BeforeWashQA',factories:['ALL'],isAdmin:false,adminApproved:true,perms:{upload_bw:true,upload_aw:true,upload_er:true,stage_BeforeWashQA:true,stage_FinalQA:true,approve_sample:true}},
+  {id:'merch_mrch4',name:'Mrch4 (Merchandiser)',role:'Merchandiser',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{requisition:true,upload_tp:true,upload_tm:true,risk_report:true,stage_Dispatch:true,approve_sample:true}},
+  {id:'merch_mrch6',name:'Mrch6 (Merchandiser)',role:'Merchandiser',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{requisition:true,upload_tp:true,upload_tm:true,risk_report:true,stage_Dispatch:true,approve_sample:true}},
+  {id:'merch_eubd',name:'EUbd (Merchandiser)',role:'Merchandiser',factories:['CIPL'],isAdmin:false,adminApproved:true,perms:{requisition:true,upload_tp:true,upload_tm:true,risk_report:true,stage_Dispatch:true,approve_sample:true}}
 ];
 
 const DEFAULT_MASTER={
   buyers:['UNIQLO','H&M','ZARA','M&S','GAP','NEXT','C&A','LIDL','PRIMARK','TOMMY','CALVIN KLEIN','PVH'],
+  categories:['Woven Tops','Woven Bottoms','Denim','Knit','Outerwear'],
+  divisions:['EU','US','UK','CA','ASIA'],
+  seasons:['SS26','FW26','SS27','FW27','CORE'],
   sampleTypes:['Proto','Fit Sample','PP Sample','Size Set','MK','SMS','TOP','GPT'],
   patternMakers:['Shakti','Shahizal','Tanjil'],
   cuttingOwners:['Delowar'],
@@ -224,16 +243,20 @@ const DEFAULT_MASTER={
 };
 
 const K_SAMPLES='gsh_v8_samples_cipl_v6';
-const K_MASTER='gsh_v8_master_cipl_v2';
-const K_USERS='gsh_v8_users_cipl_v2';
+const K_MASTER='gsh_v8_master_cipl_v4';
+const K_USERS='gsh_v8_users_cipl_v3';
 const K_NOTIFS='gsh_v8_notifs_cipl_v1';
 const K_NAV_PIN='gsh_v8_nav_pinned';
 const K_TABLE_MODE='gsh_v8_table_mode';
 const K_USER_BASIC_COLS='gsh_v8_user_basic_cols';
 const K_STORAGE_FOLDER='gsh_v8_storage_folder_v1';
+const K_VISIBILITY_DAYS='gsh_v8_visibility_days';
 
 let users=JSON.parse(localStorage.getItem(K_USERS)||'null')||structuredClone(DEFAULT_USERS);
 let master=Object.assign(structuredClone(DEFAULT_MASTER),JSON.parse(localStorage.getItem(K_MASTER)||'null')||{});
+master.categories=Array.isArray(master.categories)&&master.categories.length?master.categories:[...DEFAULT_MASTER.categories];
+master.divisions=Array.isArray(master.divisions)&&master.divisions.length?master.divisions:[...DEFAULT_MASTER.divisions];
+master.seasons=Array.isArray(master.seasons)&&master.seasons.length?master.seasons:[...DEFAULT_MASTER.seasons];
 master.stageUploadGates=Object.assign(Object.fromEntries(WORK_STAGES.map(st=>[st,STAGE_REQUIRED_DOCS[st].length>0])),master.stageUploadGates||{});
 let currentUserId=users[0].id;
 let page='dashboard';
@@ -242,16 +265,39 @@ let navPinned=JSON.parse(localStorage.getItem(K_NAV_PIN)??'true');
 let tableViewMode=localStorage.getItem(K_TABLE_MODE)||'basic';
 let userBasicCols=JSON.parse(localStorage.getItem(K_USER_BASIC_COLS)||'null')||{};
 let storageFolder=JSON.parse(localStorage.getItem(K_STORAGE_FOLDER)||'null')||{};
-let searchState={query:'',coord:'',status:'',stage:''};
+let visibilityDays=localStorage.getItem(K_VISIBILITY_DAYS)||'15';
+let searchState={query:'',coord:'',status:'',stage:'',dateKey:'req',dateFrom:'',dateTo:''};
+let pendingTemplateReview=null;
 
 function currentUser(){return users.find(u=>u.id===currentUserId)||users[0]}
+function loginUserName(){const n=currentUser().name;return n.replace(/\s*\(.*?\)\s*/g,'').trim()||n;}
+function isEffectiveAdmin(u=currentUser()){
+  if(u.id==='admin')return true;
+  if(u.role==='Manager')return !!u.adminApproved;
+  return !!u.isAdmin;
+}
 function getUserBasicCols(uid=currentUserId){
   const list=userBasicCols[uid];
-  return Array.isArray(list)&&list.length?list:[...DEFAULT_BASIC_COLS];
+  if(!Array.isArray(list)||!list.length)return [...DEFAULT_BASIC_COLS];
+  const validKeys=new Set(ALL_COLUMNS.map(c=>c.key));
+  const out=[];
+  let sawReqOrDue=false;
+  let sawDivOrCat=false;
+  list.forEach(k=>{
+    if(k==='req'||k==='due'){
+      if(!sawReqOrDue){out.push('req_due');sawReqOrDue=true;}
+    }else if(k==='division'||k==='category'){
+      if(!sawDivOrCat){out.push('div_cat');sawDivOrCat=true;}
+    }else if(validKeys.has(k) && !out.includes(k)){
+      out.push(k);
+    }
+  });
+  return out.length?out:[...DEFAULT_BASIC_COLS];
 }
 function hasPerm(key){
   const u=currentUser();
-  if(u.isAdmin)return true;
+  if(isEffectiveAdmin(u))return true;
+  if(u.role==='Manager' && !u.adminApproved)return false;
   if(u.perms?.[key])return true;
   const meta=DOC_META.find(d=>d.perm===key);
   if(meta && meta.legacyPerm && u.perms?.[meta.legacyPerm])return true;
@@ -260,7 +306,7 @@ function hasPerm(key){
 function canUploadDoc(meta){
   return hasPerm(meta.perm) || (meta.legacyPerm && hasPerm(meta.legacyPerm));
 }
-function canAssignTask(){return hasPerm('assign_task')||currentUser().role==='Coordinator'||currentUser().isAdmin;}
+function canAssignTask(){return hasPerm('assign_task')||currentUser().role==='Coordinator'||isEffectiveAdmin();}
 function userAllowedFactories(u=currentUser()){
   const f=u.factories||['ALL'];
   return f.includes('ALL')?['ALL',...FACTORIES]:f;
@@ -268,6 +314,16 @@ function userAllowedFactories(u=currentUser()){
 function canAccessFactory(factory){
   const allowed=userAllowedFactories();
   return allowed.includes('ALL')||allowed.includes(factory);
+}
+function isRequisitionAccepted(x){
+  return getReviewStatus(x)==='Accepted' || x.coordStatus==='Accepted';
+}
+function canEditDeleteRequisition(x){
+  if(!x)return false;
+  const u=currentUser();
+  if(isEffectiveAdmin(u))return true;
+  if(u.role==='Merchandiser' && hasPerm('requisition') && canAccessFactory(x.factory) && !isRequisitionAccepted(x))return true;
+  return false;
 }
 
 function getDocByPath(x,path){
@@ -285,6 +341,50 @@ function todayISO(){
   const d=new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
+function localDateTimeISO(d=new Date()){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function getSubmissionDateStr(x){
+  const dStage=x?.stages?.Dispatch||{};
+  if(dStage.endTime)return dStage.endTime;
+  if(x?.submissionDate)return x.submissionDate;
+  return '';
+}
+function calcReqToSubmissionDays(reqDate,subStr){
+  if(!reqDate || !subStr)return null;
+  const subDate=String(subStr).slice(0,10);
+  const r=new Date(reqDate+'T00:00:00');
+  const s=new Date(subDate+'T00:00:00');
+  if(isNaN(r)||isNaN(s))return null;
+  return Math.round((s-r)/86400000);
+}
+
+function isWithinVisibilityWindow(x){
+  if(visibilityDays==='all')return true;
+  const days=parseInt(visibilityDays,10);
+  if(isNaN(days)||days<=0)return true;
+  const refStr=(getSubmissionDateStr(x) || x.requestedDate || '').slice(0,10);
+  if(!refStr)return true;
+  const refDate=new Date(refStr+'T00:00:00');
+  if(isNaN(refDate))return true;
+  const cutoff=new Date();
+  cutoff.setHours(0,0,0,0);
+  cutoff.setDate(cutoff.getDate()-days);
+  return refDate>=cutoff;
+}
+
+function onVisibilityDaysChange(){
+  const sel=document.getElementById('visibilityDays');
+  visibilityDays=sel?sel.value:'15';
+  localStorage.setItem(K_VISIBILITY_DAYS,visibilityDays);
+  render();
+}
+
+function visibilityLabel(){
+  if(visibilityDays==='all')return 'All Time';
+  if(visibilityDays==='365')return 'Last 1 Year';
+  return `Last ${visibilityDays} Days`;
+}
 
 function uniqueZipId(){
   const d=new Date();
@@ -293,7 +393,6 @@ function uniqueZipId(){
   return `${stamp}_${rnd}`;
 }
 
-// Pure JS ZIP (STORE method, CRC32) so single or multi-file uploads auto-package into a real .zip
 const CRC_TABLE=(()=>{
   const t=new Uint32Array(256);
   for(let n=0;n<256;n++){
@@ -308,14 +407,14 @@ function crc32(bytes){
   for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
   return (c^0xFFFFFFFF)>>>0;
 }
-function buildZipBlob(entries){
+function buildZipBlob(entries,mimeType='application/zip'){
   const enc=new TextEncoder();
   const localParts=[];
   const centralParts=[];
   let offset=0;
   entries.forEach(e=>{
     const nameBytes=enc.encode(e.name);
-    const dataBytes=e.data;
+    const dataBytes=e.data instanceof Uint8Array?e.data:enc.encode(String(e.data??''));
     const sum=crc32(dataBytes);
 
     const lh=new Uint8Array(30);
@@ -349,7 +448,7 @@ function buildZipBlob(entries){
     cv.setUint16(30,0,true);
     cv.setUint16(32,0,true);
     cv.setUint16(34,0,true);
-    cv.setUint16(36,0,true);
+    cv.setUint32(36,0,true);
     cv.setUint32(38,0,true);
     cv.setUint32(42,offset,true);
     centralParts.push(ch,nameBytes);
@@ -367,7 +466,304 @@ function buildZipBlob(entries){
   ev.setUint32(12,centralSize,true);
   ev.setUint32(16,offset,true);
   ev.setUint16(20,0,true);
-  return new Blob([...localParts,...centralParts,eocd],{type:'application/zip'});
+  return new Blob([...localParts,...centralParts,eocd],{type:mimeType});
+}
+
+function xlsxColLetter(n){
+  let s='';
+  while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}
+  return s;
+}
+function colRefToIndex(ref){
+  const m=/^([A-Z]+)/i.exec(ref||'');
+  if(!m)return -1;
+  let n=0;
+  const s=m[1].toUpperCase();
+  for(let i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);
+  return n-1;
+}
+function xmlEsc(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+}
+function buildXlsxBlob(sheets,definedNames=[]){
+  const enc=new TextEncoder();
+  const entries=[];
+  const overrides=[
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+  ];
+  const wbSheets=[];
+  const wbRels=[
+    '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+  ];
+
+  sheets.forEach((sh,idx)=>{
+    const i=idx+1;
+    const part=`/xl/worksheets/sheet${i}.xml`;
+    overrides.push(`<Override PartName="${part}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    wbSheets.push(`<sheet name="${xmlEsc(sh.name)}" sheetId="${i}" r:id="rIdSheet${i}"/>`);
+    wbRels.push(`<Relationship Id="rIdSheet${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i}.xml"/>`);
+
+    let colsXml='';
+    if(Array.isArray(sh.widths)&&sh.widths.length){
+      colsXml='<cols>'+sh.widths.map((w,ci)=>`<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+    }
+
+    const rowsXml=(sh.rows||[]).map((row,ri)=>{
+      const rNum=ri+1;
+      const isObj=row && typeof row==='object' && !Array.isArray(row);
+      const baseStyle=isObj?(row.style??0):0;
+      const ht=isObj&&row.height?` ht="${row.height}" customHeight="1"`:'';
+      const cells=isObj?(row.cells||[]):row;
+      const cXml=cells.map((cell,ci)=>{
+        const ref=`${xlsxColLetter(ci+1)}${rNum}`;
+        let val=cell, st=baseStyle;
+        if(cell && typeof cell==='object' && !Array.isArray(cell)){val=cell.v??'';st=cell.s??baseStyle;}
+        if(typeof val==='number' && Number.isFinite(val)){
+          return `<c r="${ref}" s="${st}"><v>${val}</v></c>`;
+        }
+        const sVal=String(val??'');
+        if(sVal==='')return `<c r="${ref}" s="${st}"/>`;
+        return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(sVal)}</t></is></c>`;
+      }).join('');
+      return `<row r="${rNum}"${ht}>${cXml}</row>`;
+    }).join('');
+
+    let dvXml='';
+    if(Array.isArray(sh.validations)&&sh.validations.length){
+      const items=sh.validations.map(dv=>
+        `<dataValidation type="list" allowBlank="1" showDropDown="0" showErrorMessage="1" sqref="${xmlEsc(dv.sqref)}"><formula1>${xmlEsc(dv.formula1)}</formula1></dataValidation>`
+      ).join('');
+      dvXml=`<dataValidations count="${sh.validations.length}">${items}</dataValidations>`;
+    }
+
+    let mergeXml='';
+    if(Array.isArray(sh.merges)&&sh.merges.length){
+      mergeXml=`<mergeCells count="${sh.merges.length}">`+sh.merges.map(m=>`<mergeCell ref="${xmlEsc(m)}"/>`).join('')+'</mergeCells>';
+    }
+
+    const freezePane=sh.freezeRows
+      ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freezeRows}" topLeftCell="A${sh.freezeRows+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+
+    const sheetXml=
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+      freezePane+
+      '<sheetFormatPr defaultRowHeight="20"/>'+
+      colsXml+
+      '<sheetData>'+rowsXml+'</sheetData>'+
+      mergeXml+
+      dvXml+
+      '</worksheet>';
+    entries.push({name:`xl/worksheets/sheet${i}.xml`,data:enc.encode(sheetXml)});
+  });
+
+  const definedNamesXml=definedNames.length
+    ? '<definedNames>'+definedNames.map(dn=>`<definedName name="${xmlEsc(dn.name)}">${xmlEsc(dn.ref)}</definedName>`).join('')+'</definedNames>'
+    : '';
+
+  const contentTypesXml=
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    overrides.join('')+
+    '</Types>';
+
+  const relsXml=
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rIdWb" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+    '</Relationships>';
+
+  const wbXml=
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<sheets>'+wbSheets.join('')+'</sheets>'+
+    definedNamesXml+
+    '</workbook>';
+
+  const wbRelsXml=
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    wbRels.join('')+
+    '</Relationships>';
+
+  const stylesXml=
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<fonts count="4">'+
+      '<font><sz val="10"/><name val="Calibri"/><color rgb="FF1C2C40"/></font>'+
+      '<font><b/><sz val="10"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>'+
+      '<font><b/><sz val="13"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>'+
+      '<font><i/><sz val="10"/><name val="Calibri"/><color rgb="FF1C2C40"/></font>'+
+    '</fonts>'+
+    '<fills count="6">'+
+      '<fill><patternFill patternType="none"/></fill>'+
+      '<fill><patternFill patternType="gray125"/></fill>'+
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF102744"/></patternFill></fill>'+
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF1769AA"/></patternFill></fill>'+
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF7F9FC"/></patternFill></fill>'+
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFEAF3FB"/></patternFill></fill>'+
+    '</fills>'+
+    '<borders count="2">'+
+      '<border><left/><right/><top/><bottom/></border>'+
+      '<border>'+
+        '<left style="thin"><color rgb="FFDDE5EF"/></left>'+
+        '<right style="thin"><color rgb="FFDDE5EF"/></right>'+
+        '<top style="thin"><color rgb="FFDDE5EF"/></top>'+
+        '<bottom style="thin"><color rgb="FFDDE5EF"/></bottom>'+
+      '</border>'+
+    '</borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="6">'+
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment vertical="center"/></xf>'+
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+      '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+      '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>'+
+      '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" applyFont="1" applyFill="1"><alignment vertical="center"/></xf>'+
+      '<xf numFmtId="0" fontId="3" fillId="5" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>'+
+    '</cellXfs>'+
+    '</styleSheet>';
+
+  const allEntries=[
+    {name:'[Content_Types].xml',data:enc.encode(contentTypesXml)},
+    {name:'_rels/.rels',data:enc.encode(relsXml)},
+    {name:'xl/workbook.xml',data:enc.encode(wbXml)},
+    {name:'xl/_rels/workbook.xml.rels',data:enc.encode(wbRelsXml)},
+    {name:'xl/styles.xml',data:enc.encode(stylesXml)},
+    ...entries
+  ];
+  return buildZipBlob(allEntries,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+function readZipEntriesSyncOrInfo(bytes){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const dec=new TextDecoder();
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+    if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0)throw new Error('Not a valid ZIP/XLSX archive.');
+  const total=view.getUint16(eocd+10,true);
+  let cdOffset=view.getUint32(eocd+16,true);
+  const entries=[];
+  for(let i=0;i<total;i++){
+    if(view.getUint32(cdOffset,true)!==0x02014b50)break;
+    const method=view.getUint16(cdOffset+10,true);
+    const compSize=view.getUint32(cdOffset+20,true);
+    const nameLen=view.getUint16(cdOffset+28,true);
+    const extraLen=view.getUint16(cdOffset+30,true);
+    const commentLen=view.getUint16(cdOffset+32,true);
+    const localOffset=view.getUint32(cdOffset+42,true);
+    const name=dec.decode(bytes.subarray(cdOffset+46,cdOffset+46+nameLen));
+
+    const lNameLen=view.getUint16(localOffset+26,true);
+    const lExtraLen=view.getUint16(localOffset+28,true);
+    const dataStart=localOffset+30+lNameLen+lExtraLen;
+    const compData=bytes.subarray(dataStart,dataStart+compSize);
+    entries.push({name,method,compData});
+    cdOffset+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+
+async function inflateRawBytes(compBytes){
+  if(typeof DecompressionStream==='undefined'){
+    throw new Error('Browser does not support DecompressionStream for .xlsx files.');
+  }
+  const ds=new DecompressionStream('deflate-raw');
+  const writer=ds.writable.getWriter();
+  writer.write(compBytes);
+  writer.close();
+  const buf=await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+function excelSerialToISO(serial){
+  const n=Number(serial);
+  if(!Number.isFinite(n) || n<20000 || n>60000)return String(serial??'').trim();
+  const utcMs=Date.UTC(1899,11,30)+Math.round(n)*86400000;
+  const d=new Date(utcMs);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+}
+
+async function parseXlsxRowsFromArrayBuffer(arrayBuffer){
+  const bytes=new Uint8Array(arrayBuffer);
+  const entries=readZipEntriesSyncOrInfo(bytes);
+  const files={};
+  const dec=new TextDecoder();
+  for(const e of entries){
+    let raw=e.compData;
+    if(e.method===8)raw=await inflateRawBytes(e.compData);
+    else if(e.method!==0)continue;
+    files[e.name]=dec.decode(raw);
+  }
+
+  const sharedStrings=[];
+  if(files['xl/sharedStrings.xml']){
+    const ssDoc=new DOMParser().parseFromString(files['xl/sharedStrings.xml'],'application/xml');
+    const sis=[...ssDoc.getElementsByTagName('si')];
+    sis.forEach(si=>{
+      const ts=[...si.getElementsByTagName('t')];
+      sharedStrings.push(ts.map(t=>t.textContent||'').join(''));
+    });
+  }
+
+  let sheetPath='xl/worksheets/sheet1.xml';
+  if(files['xl/workbook.xml'] && files['xl/_rels/workbook.xml.rels']){
+    const wbDoc=new DOMParser().parseFromString(files['xl/workbook.xml'],'application/xml');
+    const relsDoc=new DOMParser().parseFromString(files['xl/_rels/workbook.xml.rels'],'application/xml');
+    const relMap={};
+    [...relsDoc.getElementsByTagName('Relationship')].forEach(r=>{
+      const id=r.getAttribute('Id');
+      const target=(r.getAttribute('Target')||'').replace(/^\/+/,'');
+      if(id && target)relMap[id]=target.startsWith('xl/')?target:`xl/${target}`;
+    });
+    const sheets=[...wbDoc.getElementsByTagName('sheet')];
+    const reqSheet=sheets.find(s=>(s.getAttribute('name')||'').toLowerCase()==='requisitions')||sheets[0];
+    const rId=reqSheet?.getAttribute('r:id')||reqSheet?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    if(rId && relMap[rId])sheetPath=relMap[rId];
+  }
+
+  const sheetXml=files[sheetPath]||files['xl/worksheets/sheet1.xml'];
+  if(!sheetXml)return [];
+  const sDoc=new DOMParser().parseFromString(sheetXml,'application/xml');
+  const rowEls=[...sDoc.getElementsByTagName('row')];
+  const outRows=[];
+
+  rowEls.forEach((rowEl,rIdx)=>{
+    const rAttr=parseInt(rowEl.getAttribute('r')||String(rIdx+1),10);
+    if(rAttr===1 || (rIdx===0 && !rowEl.getAttribute('r')))return;
+    const cellEls=[...rowEl.getElementsByTagName('c')];
+    const rowArr=Array(17).fill('');
+    cellEls.forEach((c,cIdx)=>{
+      const ref=c.getAttribute('r')||'';
+      const colIdx=ref?colRefToIndex(ref):cIdx;
+      if(colIdx<0 || colIdx>=17)return;
+      const t=c.getAttribute('t')||'';
+      let val='';
+      if(t==='s'){
+        const vEl=c.getElementsByTagName('v')[0];
+        const sIdx=parseInt(vEl?.textContent||'-1',10);
+        val=sIdx>=0?(sharedStrings[sIdx]??''):'';
+      }else if(t==='inlineStr'){
+        const ts=[...c.getElementsByTagName('t')];
+        val=ts.map(n=>n.textContent||'').join('');
+      }else{
+        const vEl=c.getElementsByTagName('v')[0];
+        val=vEl?vEl.textContent:'';
+      }
+      val=String(val??'').trim();
+      if(colIdx===15 && /^\d{5}$/.test(val))val=excelSerialToISO(val);
+      rowArr[colIdx]=val;
+    });
+    if(!rowArr.some(Boolean))return;
+    outRows.push({rowNum:Number.isFinite(rAttr)?rAttr:(rIdx+1),cells:rowArr});
+  });
+
+  return outRows;
 }
 
 async function createUniqueZipPackage(sampleObj,docMeta,files){
@@ -383,10 +779,11 @@ async function createUniqueZipPackage(sampleObj,docMeta,files){
     entries.push({name:`${uid}_${safeName}`,data:buf});
     fileNames.push(f.name);
   }
+  const uploadedAt=localDateTimeISO();
   const manifest=JSON.stringify({
     zipName,folderPath,sampleId:sampleObj.id,styleNo:sampleObj.styleNo,
     factory:sampleObj.factory,docCode:docMeta.code,docLabel:docMeta.label,
-    uploadedBy:currentUser().name,uploadedAt:new Date().toISOString(),files:fileNames
+    uploadedBy:currentUser().name,uploadedAt,files:fileNames
   },null,2);
   entries.push({name:'manifest.json',data:new TextEncoder().encode(manifest)});
   const blob=buildZipBlob(entries);
@@ -400,7 +797,7 @@ async function createUniqueZipPackage(sampleObj,docMeta,files){
     sampleId:sampleObj.id,factory:sampleObj.factory,
     files:fileNames,size:blob.size,
     uploadedBy:currentUser().name,
-    uploadedAt:new Date().toISOString().slice(0,16).replace('T',' '),
+    uploadedAt,
     dataUrl
   };
   storageFolder[fullPath]=record;
@@ -492,116 +889,20 @@ function getReviewStatus(x){
   return 'Reviewing';
 }
 
-function generateDemoData(m){
-  const prefixes={'UNIQLO':'UQ','H&M':'HM','ZARA':'ZR','M&S':'MS','GAP':'GP','NEXT':'NX','C&A':'CA','LIDL':'LD','PRIMARK':'PM','TOMMY':'TH','CALVIN KLEIN':'CK','PVH':'PV'};
-  const garments=['Warm Smart Pants','Utility Short','Easy Trouser','Slim Chino','Cargo Jogger','Denim Jacket','Oxford Shirt','Pique Polo','Tech Hoodie','Relaxed Linen Pant'];
-  const requesters=m.dispatchOwners;
-  const colors=['Navy','Olive','Black','Khaki','Heather Grey','Indigo','Beige','White','Charcoal','Slate'];
-  const compositions=['100% Cotton Twill','98% Cotton 2% Spandex','65% Cotton 35% Polyester','100% Organic Cotton','80% Cotton 20% Poly'];
-  const sizes=['S','M','L','XL','S-XL','30W/32L','M-XXL'];
-  const palette=['#1769aa','#15966b','#7c3aed','#d58a16','#0f766e','#b45309'];
-  const list=[];
-  let id=1001;
-  const base=new Date('2026-12-15T02:30:00');
-  const refToday=new Date('2026-12-23T00:00:00');
+let samples=JSON.parse(localStorage.getItem(K_SAMPLES)||'null')||[];
+let notifications=JSON.parse(localStorage.getItem(K_NOTIFS)||'null')||[];
 
-  FACTORIES.forEach((factory,fIdx)=>{
-    for(let i=0;i<10;i++){
-      const buyer=m.buyers[(fIdx*3+i)%m.buyers.length];
-      const prefix=prefixes[buyer]||buyer.slice(0,2).toUpperCase();
-      const styleNo=`${prefix}-${2600+fIdx*100+i}`;
-      const style=garments[(fIdx*5+i)%garments.length];
-      const requester=factory==='CIPL'?requesters[i%requesters.length]:'Merch User';
-      const type=m.sampleTypes[(fIdx+i)%m.sampleTypes.length];
-      const washing=((i+fIdx)%4===0)?'No':'Yes';
-      const isUnacceptedDemo=(i===0);
-      const coordAccepted=(i>=2);
-      const reviewStatus=isUnacceptedDemo?'Unaccepted':(coordAccepted?'Accepted':'Reviewing');
-      const stageIdx=(fIdx*2+i)%WORK_STAGES.length;
-      let current=coordAccepted?WORK_STAGES[stageIdx]:'Reviewing';
-      if(current==='Washing'&&washing==='No')current='Finishing';
-
-      const reqD=new Date(refToday);reqD.setDate(refToday.getDate()-((i%10)+1));
-      const requestedDate=`${reqD.getFullYear()}-${String(reqD.getMonth()+1).padStart(2,'0')}-${String(reqD.getDate()).padStart(2,'0')}`;
-
-      const dueD=new Date(refToday);dueD.setDate(refToday.getDate()+((i%9)-3));
-      const dueDate=`${dueD.getFullYear()}-${String(dueD.getMonth()+1).padStart(2,'0')}-${String(dueD.getDate()).padStart(2,'0')}`;
-
-      const ptnPool=factory==='CIPL'?m.patternMakers:['Karim Mia','Rahim Uddin','Salma Akter'];
-      const cutPool=factory==='CIPL'?m.cuttingOwners:['Tariq Hasan','Sajib Roy'];
-      const sewPool=factory==='CIPL'?m.sewingOwners:['Mehedi Hasan','Imran Khan'];
-      const washPool=factory==='CIPL'?m.washingOwners:['Kamal Hossain','Rubel Ahmed'];
-      const finPool=factory==='CIPL'?m.finishingOwners:['Sharmin Ara','Nayeem Islam'];
-      const dispPool=factory==='CIPL'?m.dispatchOwners:['Export Sample Desk','Merchandising Dispatch'];
-
-      const patternOwner=coordAccepted?ptnPool[i%ptnPool.length]:'';
-      const allocation={
-        patternMaker:patternOwner,
-        sewingLine:m.sewingLines[i%m.sewingLines.length],
-        qaInspector:m.qaInspectors[i%m.qaInspectors.length]
-      };
-      const responsibles={
-        Pattern:patternOwner,
-        Cutting:coordAccepted?cutPool[i%cutPool.length]:'',
-        Sewing:coordAccepted?sewPool[i%sewPool.length]:'',
-        BeforeWashQA:coordAccepted?allocation.qaInspector:'',
-        Washing:washing==='Yes'?(coordAccepted?washPool[i%washPool.length]:''):'N/A',
-        Finishing:coordAccepted?finPool[i%finPool.length]:'',
-        FinalQA:coordAccepted?allocation.qaInspector:'',
-        Dispatch:coordAccepted?dispPool[i%dispPool.length]:''
-      };
-
-      const stages={};
-      let passed=coordAccepted;
-      WORK_STAGES.forEach((st,si)=>{
-        if(st==='Washing'&&washing==='No'){
-          stages[st]={status:'Skipped',responsible:'N/A',startTime:'',endTime:'',comment:'No wash'};
-          return;
-        }
-        const s=new Date(base);s.setDate(base.getDate()+(i%7));s.setHours(2+si,30);
-        const e=new Date(s);e.setHours(s.getHours()+1,30);
-        const toISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-        if(!coordAccepted){stages[st]={status:'Pending',responsible:'',startTime:'',endTime:'',comment:''};return;}
-        if(st===current){
-          passed=false;
-          const stStatus=(st==='Dispatch'&&i%2===0)?'Completed':((i%7===0)?'Hold':'Running');
-          stages[st]={status:stStatus,responsible:responsibles[st],startTime:toISO(s),endTime:stStatus==='Completed'?toISO(e):'',comment:stStatus==='Hold'?'Hold reason required':''};
-        }else if(passed){
-          stages[st]={status:'Completed',responsible:responsibles[st],startTime:toISO(s),endTime:toISO(e),comment:'OK'};
-        }else{
-          stages[st]={status:'Pending',responsible:responsibles[st],startTime:'',endTime:'',comment:''};
-        }
-      });
-
-      const hasPtn=coordAccepted&&(WORK_STAGES.indexOf(current)>0||stages.Pattern.status==='Completed');
-      list.push({
-        id:id++,tagId:`TAG-${factory}-${id}`,factory,requester,buyer,styleNo,style,type,
-        color:colors[i%colors.length],fabricComposition:compositions[(fIdx+i)%compositions.length],
-        size:sizes[i%sizes.length],qty:2+(i%7),smv:12+(i%20),
-        requestedDate,dueDate,washing,
-        sketch:makeSketchDataURL(prefix,palette[(fIdx+i)%palette.length]),
-        coordStatus:coordAccepted?'Accepted':'Pending',
-        reviewStatus,
-        merchComment:coordAccepted?`Techpack & trim card issued for ${styleNo}`:'Initial merch requisition submitted',
-        coordComment:coordAccepted?'Accepted by Shafiqul after fabric & trim verification':(isUnacceptedDemo?'Issue found during coordinator review':'Waiting for coordinator review'),
-        allocation,responsibles,stages,current,
-        approval:stages.Dispatch?.status==='Completed'?'Approved':'Pending',
-        docs:{
-          mer:{tp:coordAccepted?`${id-1}_TP_demo.zip`:'',tm:coordAccepted?`${id-1}_TM_demo.zip`:''},
-          ptn:{ps:hasPtn?`${id-1}_PS_demo.zip`:''},
-          qc:{bw:hasPtn?`${id-1}_BW_demo.zip`:'',aw:stages.Washing?.status==='Completed'?`${id-1}_AW_demo.zip`:'',er:stages.FinalQA?.status==='Completed'?`${id-1}_ER_demo.zip`:''}
-        },
-        riskReports:[]
-      });
-    }
-  });
-  return list;
+// One-time cleanup of demo records already saved in this browser by the earlier version
+if(!localStorage.getItem('gsh_v8_demo_removed')){
+  const isDemo=x=>x.merchComment==='Initial merch requisition submitted'
+    ||x.merchComment===`Techpack & trim card issued for ${x.styleNo}`
+    ||/_demo\.zip/.test(JSON.stringify(x.docs||{}));
+  samples=samples.filter(x=>!isDemo(x));
+  notifications=notifications.filter(n=>n.text!=='New merch requisitions waiting for Shafiqul review.');
+  localStorage.setItem(K_SAMPLES,JSON.stringify(samples));
+  localStorage.setItem(K_NOTIFS,JSON.stringify(notifications));
+  localStorage.setItem('gsh_v8_demo_removed','1');
 }
-
-let samples=JSON.parse(localStorage.getItem(K_SAMPLES)||'null')||generateDemoData(master);
-let notifications=JSON.parse(localStorage.getItem(K_NOTIFS)||'null')||[
-  {id:1,to:'coord_shafiqul',text:'New merch requisitions waiting for Shafiqul review.',time:'Now',read:false}
-];
 
 function saveAll(){
   localStorage.setItem(K_SAMPLES,JSON.stringify(samples));
@@ -610,6 +911,7 @@ function saveAll(){
   localStorage.setItem(K_NOTIFS,JSON.stringify(notifications));
   localStorage.setItem(K_TABLE_MODE,tableViewMode);
   localStorage.setItem(K_USER_BASIC_COLS,JSON.stringify(userBasicCols));
+  localStorage.setItem(K_VISIBILITY_DAYS,visibilityDays);
   try{localStorage.setItem(K_STORAGE_FOLDER,JSON.stringify(storageFolder));}catch(_){}
 }
 
@@ -653,7 +955,7 @@ function pushNotif(targetId,msg){
 }
 function renderNotifBadge(){
   const u=currentUser();
-  const n=notifications.filter(x=>!x.read&&(u.isAdmin||x.to===u.id)).length;
+  const n=notifications.filter(x=>!x.read&&(isEffectiveAdmin(u)||x.to===u.id)).length;
   document.getElementById('notifCount').textContent=n;
 }
 function syncFactoryScopeForUser(){
@@ -686,68 +988,99 @@ function onUserChange(){
 function toggleTvMode(){tvMode=!tvMode;document.body.classList.toggle('tv-mode',tvMode);}
 
 function buildNav(){
+  const u=currentUser();
   const items=[
     {id:'dashboard',icon:'▦',label:'Dashboard',show:true},
     {id:'samples',icon:'▤',label:'Sample Register',show:true},
     {id:'stages',icon:'◷',label:'Work Queue',show:true},
-    {id:'reports',icon:'▥',label:'Reports & CSV',show:true},
+    {id:'reports',icon:'▥',label:'Reports & Export',show:true},
     {id:'admin',icon:'⚙',label:'Admin Panel',show:hasPerm('admin_panel')}
   ].filter(i=>i.show);
-  const fList=(currentUser().factories||['ALL']).join(', ');
+  const fList=(u.factories||['ALL']).join(', ');
+  const mgrLockNote=(u.role==='Manager' && !u.adminApproved)?'<div style="color:#b3343d;font-weight:700">Pending Admin Approval</div>':'';
   document.getElementById('sideNav').innerHTML=
     `<div class="aside-top"><button id="navPinBtn" class="pin-btn" onclick="toggleNavPin()"></button></div>`
     + items.map(i=>`<button class="nav ${page===i.id?'active':''}" title="${i.label}" onclick="go('${i.id}')"><span>${i.icon}</span><span class="nav-txt">${i.label}</span></button>`).join('')
-    + `<div class="sub aside-user" style="padding:12px 8px">User: <b>${esc(currentUser().name)}</b><div>Factory: <b>${esc(fList)}</b></div></div>`;
+    + `<div class="sub aside-user" style="padding:12px 8px">User: <b>${esc(u.name)}</b><div>Factory: <b>${esc(fList)}</b></div>${mgrLockNote}</div>`;
   document.getElementById('mobileNav').innerHTML=items.map(i=>`<button class="${page===i.id?'active':''}" onclick="go('${i.id}')"><span>${i.icon}</span><span>${i.label.split(' ')[0]}</span></button>`).join('');
   applyNavPin();
 }
 
 function init(){
   const us=document.getElementById('userSelect');
-  us.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
+  us.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)}${u.role==='Manager'&&!u.adminApproved?' [Pending]':''}</option>`).join('');
   us.value=currentUserId;
+  const visSel=document.getElementById('visibilityDays');
+  if(visSel)visSel.value=visibilityDays;
   syncFactoryScopeForUser();
   updateViewModeButton();
   saveAll();buildNav();renderNotifBadge();render();
 }
 function scoped(){
   const f=document.getElementById('factoryScope').value;
-  return samples.filter(x=>canAccessFactory(x.factory) && (f==='ALL'||x.factory===f));
+  return samples.filter(x=>canAccessFactory(x.factory) && (f==='ALL'||x.factory===f) && isWithinVisibilityWindow(x));
+}
+function getDateByKey(x,key){
+  if(key==='due')return (x.dueDate||'').slice(0,10);
+  if(key==='submit')return (getSubmissionDateStr(x)||'').slice(0,10);
+  return (x.requestedDate||'').slice(0,10);
 }
 function filteredSamples(){
   const q=(searchState.query||'').trim().toLowerCase();
+  const dKey=searchState.dateKey||'req';
+  const dFrom=searchState.dateFrom||'';
+  const dTo=searchState.dateTo||'';
   return scoped().filter(x=>{
     const stStatus=computeTrackingStatus(x);
     const revStatus=getReviewStatus(x);
     if(searchState.coord && revStatus!==searchState.coord)return false;
     if(searchState.status && stStatus!==searchState.status)return false;
     if(searchState.stage && x.current!==searchState.stage)return false;
+    if(dFrom || dTo){
+      const val=getDateByKey(x,dKey);
+      if(!val)return false;
+      if(dFrom && val<dFrom)return false;
+      if(dTo && val>dTo)return false;
+    }
     if(!q)return true;
     const stageBlob=WORK_STAGES.map(s=>{
       const z=x.stages?.[s]||{};
       return `${s} ${STAGE_LABELS[s]} ${z.status||''} ${z.responsible||''} ${z.comment||''}`;
     }).join(' ');
     const docBlob=[x.docs?.mer?.tp,x.docs?.mer?.tm,x.docs?.ptn?.ps,x.docs?.qc?.bw,x.docs?.qc?.aw,x.docs?.qc?.er].join(' ');
-    const hay=`${x.id} ${x.tagId} ${x.factory} ${x.requester||''} ${x.buyer} ${x.style} ${x.styleNo} ${x.type} ${x.size} ${x.color} ${x.fabricComposition||''} ${x.merchComment||''} ${x.coordComment||''} ${x.requestedDate} ${x.dueDate} ${stStatus} ${revStatus} ${x.current} ${stageBlob} ${docBlob}`.toLowerCase();
+    const subStr=getSubmissionDateStr(x);
+    const hay=`${x.id} ${x.tagId} ${x.factory} ${x.requester||''} ${x.buyer} ${x.style} ${x.styleNo} ${x.category||''} ${x.division||''} ${x.season||''} ${x.type} ${x.washing||''} ${x.size} ${x.color} ${x.fabricComposition||''} ${x.merchComment||''} ${x.coordComment||''} ${x.requestedDate} ${x.dueDate} ${subStr} ${stStatus} ${revStatus} ${x.current} ${stageBlob} ${docBlob}`.toLowerCase();
     return hay.includes(q);
   });
 }
 function updateSearch(patch){searchState={...searchState,...patch};render();}
-function clearSearch(){searchState={query:'',coord:'',status:'',stage:''};render();}
+function clearSearch(){searchState={query:'',coord:'',status:'',stage:'',dateKey:'req',dateFrom:'',dateTo:''};render();}
 function universalSearchBar(){
   return `<div class="filters">
-    <input id="univSearch" placeholder="Universal search: ID, tag, requester, buyer, style, type, size, color, fabric, stage, owner, comment, doc..." value="${esc(searchState.query)}" oninput="searchState.query=this.value;refreshFilteredViews()">
+    <input id="univSearch" placeholder="e.g. UQ-2601, Navy, Proto, Pattern" value="${esc(searchState.query)}" oninput="searchState.query=this.value;refreshFilteredViews()">
+    <div class="date-filter-group">
+      <label>Date Key:</label>
+      <select id="dateKeySel" onchange="updateSearch({dateKey:this.value})">
+        <option value="req" ${searchState.dateKey==='req'?'selected':''}>Req</option>
+        <option value="due" ${searchState.dateKey==='due'?'selected':''}>Due</option>
+        <option value="submit" ${searchState.dateKey==='submit'?'selected':''}>Submit</option>
+      </select>
+      <label>From:</label>
+      <input type="date" value="${esc(searchState.dateFrom||'')}" onchange="updateSearch({dateFrom:this.value})">
+      <label>To:</label>
+      <input type="date" value="${esc(searchState.dateTo||'')}" onchange="updateSearch({dateTo:this.value})">
+    </div>
     <select onchange="updateSearch({stage:this.value})">
-      <option value="">All Current Stages</option>
+      <option value="">Please select</option>
       <option value="Reviewing" ${searchState.stage==='Reviewing'?'selected':''}>Reviewing</option>
       ${WORK_STAGES.map(s=>`<option value="${s}" ${searchState.stage===s?'selected':''}>${STAGE_LABELS[s]}</option>`).join('')}
     </select>
     <select onchange="updateSearch({status:this.value})">
-      <option value="">All Status</option>
+      <option value="">Please select</option>
       ${['On Track','At Risk','Overdue','On Hold','Rework','Completed'].map(st=>`<option value="${st}" ${searchState.status===st?'selected':''}>${st}</option>`).join('')}
     </select>
     <select onchange="updateSearch({coord:this.value})">
-      <option value="">All Review</option>
+      <option value="">Please select</option>
       <option value="Reviewing" ${searchState.coord==='Reviewing'?'selected':''}>Reviewing</option>
       <option value="Accepted" ${searchState.coord==='Accepted'?'selected':''}>Accepted</option>
       <option value="Unaccepted" ${searchState.coord==='Unaccepted'?'selected':''}>Unaccepted</option>
@@ -760,12 +1093,12 @@ function refreshFilteredViews(){
   const reg=document.getElementById('registerTableWrap');
   if(reg)reg.innerHTML=unifiedTableHTML(d);
   const cnt=document.getElementById('filterCount');
-  if(cnt)cnt.textContent=`Showing ${d.length} of ${scoped().length} styles · ${tableViewMode==='basic'?`Basic View (${esc(currentUser().name)})`:'Extended View (All columns)'}`;
+  if(cnt)cnt.textContent=`Showing ${d.length} of ${scoped().length} styles (${visibilityLabel()}) · ${tableViewMode==='basic'?`Basic View (${esc(currentUser().name)})`:'Extended View (All columns)'}`;
 }
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function badge(s){
-  const c=['Completed','Approved','Accepted','On Track'].includes(s)?'b-green':['Running','Pending','At Risk','Reviewing'].includes(s)?'b-amber':['Rejected','Hold','On Hold','Overdue','Rework','Unaccepted'].includes(s)?'b-red':'b-blue';
+  const c=['Completed','Approved','Accepted','On Track','Yes'].includes(s)?'b-green':['Running','Pending','At Risk','Reviewing'].includes(s)?'b-amber':['Rejected','Hold','On Hold','Overdue','Rework','Unaccepted'].includes(s)?'b-red':'b-blue';
   return `<span class="badge ${c}">${esc(s||'Pending')}</span>`;
 }
 function statusBadge(id,s){
@@ -778,7 +1111,7 @@ function openStageCommentsModal(id){
   const revStatus=getReviewStatus(x);
   openModal(`
     <div class="pagehead">
-      <div><h2>All Stage Comments · #${x.id} (${esc(x.style)})</h2><div class="sub">${esc(x.factory)} · ${esc(x.buyer)} · Status: ${badge(status)} · Review: ${badge(revStatus)}</div></div>
+      <div><h2>All Stage Comments · #${x.id} (${esc(x.style)})</h2><div class="sub">${esc(x.factory)} · ${esc(x.buyer)} · ${esc(x.category||'-')} · ${esc(x.division||'-')} · ${esc(x.season||'-')} · Wash: ${esc(x.washing||'Yes')} · Status: ${badge(status)} · Review: ${badge(revStatus)}</div></div>
       <button class="btn secondary" onclick="closeModal()">✕</button>
     </div>
     <div class="check-box" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -830,7 +1163,7 @@ function dashboardView(d){
   const completed=d.filter(x=>computeTrackingStatus(x)==='Completed').length;
   const pendingCoord=d.filter(x=>getReviewStatus(x)!=='Accepted').length;
 
-  return `<div class="pagehead"><div><h1>Global Overview</h1><div class="sub">${d.length} styles · Complete stage breakdown across all departments · User: <b>${esc(currentUser().name)}</b></div></div>
+  return `<div class="pagehead"><div><h1>Global Overview</h1><div class="sub">${d.length} styles (${visibilityLabel()}) · Complete stage breakdown across all departments · User: <b>${esc(currentUser().name)}</b></div></div>
     <div class="hide-tv" style="display:flex;gap:6px;flex-wrap:wrap">
       ${hasPerm('requisition')?'<button class="btn green" onclick="openRequisitionModal()">＋ Merch Requisition</button>':''}
       <button class="btn secondary" onclick="go('samples')">▤ Sample Register</button>
@@ -903,10 +1236,10 @@ function sketchCell(x){
   return `<img class="sketch paste-zone" tabindex="0" title="Click or Ctrl+V screenshot to paste sketch" src="${esc(x.sketch||makeSketchDataURL(x.factory))}" onpaste="handleSketchPaste(event,${x.id})" onclick="triggerSketchUpload(${x.id})">`;
 }
 function triggerSketchUpload(id){
-  if(!hasPerm('requisition')&&!hasPerm('coord_accept')&&!currentUser().isAdmin)return alert('No permission to change sketch.');
+  if(!hasPerm('requisition')&&!hasPerm('coord_accept')&&!isEffectiveAdmin())return alert('No permission to change sketch.');
   const x=samples.find(s=>s.id===id);if(!x)return;
   const running=getRunningStage(x);
-  if(running && !currentUser().isAdmin)return alert(`${STAGE_LABELS[running]} is currently Running. Hold ${STAGE_LABELS[running]} first before taking action or uploading.`);
+  if(running && !isEffectiveAdmin())return alert(`${STAGE_LABELS[running]} is currently Running. Hold ${STAGE_LABELS[running]} first before taking action or uploading.`);
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=async()=>{if(!inp.files[0])return;x.sketch=await shrinkImageDataURL(inp.files[0],220,0.62);saveAll();render();};
   inp.click();
@@ -917,7 +1250,7 @@ async function handleSketchPaste(e,id){
   e.preventDefault();
   const x=samples.find(s=>s.id===id);if(!x)return;
   const running=getRunningStage(x);
-  if(running && !currentUser().isAdmin)return alert(`${STAGE_LABELS[running]} is currently Running. Hold ${STAGE_LABELS[running]} first before taking action or uploading.`);
+  if(running && !isEffectiveAdmin())return alert(`${STAGE_LABELS[running]} is currently Running. Hold ${STAGE_LABELS[running]} first before taking action or uploading.`);
   x.sketch=await shrinkImageDataURL(item.getAsFile(),220,0.62);
   saveAll();render();
   pushNotif(currentUserId,`Pasted & compressed sketch for #${id}`);
@@ -953,18 +1286,37 @@ function renderCell(x,colKey){
   const raCount=(x.riskReports||[]).length;
   const status=computeTrackingStatus(x);
   const revStatus=getReviewStatus(x);
-  if(colKey==='sketch_id')return `<div style="display:flex;align-items:center;gap:4px">${sketchCell(x)}<b>#${x.id}</b></div>`;
+  const canEditId=canEditDeleteRequisition(x);
+  if(colKey==='sketch_id'){
+    const idTitle=isEffectiveAdmin()
+      ? 'Click to edit or delete requisition'
+      : (canEditId ? 'Click to edit or delete requisition (before acceptance)' : 'Accepted requisition (locked for Merchant)');
+    const idHtml=canEditId
+      ? `<span class="id-link" title="${idTitle}" onclick="openEditRequisitionModal(${x.id})">#${x.id}</span>`
+      : `<b title="${idTitle}">#${x.id}</b>`;
+    return `<div style="display:flex;align-items:center;gap:4px">${sketchCell(x)}${idHtml}</div>`;
+  }
   if(colKey==='factory')return `<b>${esc(x.factory)}</b>`;
   if(colKey==='requester')return esc(x.requester||'-');
   if(colKey==='coord')return badge(revStatus);
   if(colKey==='buyer_style')return `<b>${esc(x.buyer)}</b> · ${esc(x.style)}<div class="sub">${esc(x.styleNo)}</div>`;
+  if(colKey==='div_cat')return `<b>${esc(x.division||'-')}</b><div class="sub">${esc(x.category||'-')}</div>`;
+  if(colKey==='season')return esc(x.season||'-');
   if(colKey==='type')return esc(x.type);
+  if(colKey==='wash')return badge(x.washing||'Yes');
   if(colKey==='size_qty')return `<b>${esc(x.size||'-')}</b> / ${x.qty}`;
   if(colKey==='color')return esc(x.color||'-');
   if(colKey==='fabric')return esc(x.fabricComposition||'-');
   if(colKey==='smv')return `<b>${x.smv}</b>`;
-  if(colKey==='req')return esc(x.requestedDate||'-');
-  if(colKey==='due')return esc(x.dueDate);
+  if(colKey==='req_due')return `<div class="time-mini"><b>Req:</b> ${esc(x.requestedDate||'-')}</div><div class="time-mini"><b>Due:</b> ${esc(x.dueDate||'-')}</div>`;
+  if(colKey==='submission'){
+    const subStr=getSubmissionDateStr(x);
+    if(!subStr)return '<span class="sub">-</span>';
+    const subDateOnly=subStr.slice(0,10);
+    const days=calcReqToSubmissionDays(x.requestedDate,subStr);
+    const dayTxt=days!==null?`<div class="time-mini"><span class="dur">${days} day${days===1?'':'s'}</span></div>`:'';
+    return `<div class="time-mini"><b>${esc(subDateOnly)}</b></div>${dayTxt}`;
+  }
   if(colKey==='status')return statusBadge(x.id,status);
   if(colKey==='current')return currentStageCell(x);
   if(colKey==='doc_mer')return `<a class="doc-btn ${m.tp?'ready':'missing'}" onclick="downloadDoc(${x.id},'mer','tp','Techpack & Spec')" title="${esc(m.tp||'Missing')}">TP</a><a class="doc-btn ${m.tm?'ready':'missing'}" onclick="downloadDoc(${x.id},'mer','tm','Trimcard')" title="${esc(m.tm||'Missing')}">TM</a>`;
@@ -1005,7 +1357,7 @@ function openBasicColumnsModal(){
       <button class="btn secondary" onclick="closeModal()">✕</button>
     </div>
     <div class="col-grid">
-      ${ALL_COLUMNS.map(c=>`<label class="col-item"><input type="checkbox" class="basic-col-chk" value="${c.key}" ${cols.includes(c.key)?'checked':''}> ${esc(c.label)}</label>`).join('')}
+      ${ALL_COLUMNS.map(c=>`<label class="col-item"><input type="checkbox" class="basic-col-chk" value="${c.key}" ${cols.includes(c.key)?'checked':''}> ${esc(c.pickerLabel||c.label)}</label>`).join('')}
     </div>
     <div class="actions">
       <button class="btn secondary" onclick="resetBasicColumns()">Reset My Default</button>
@@ -1031,10 +1383,10 @@ function resetBasicColumns(){
 function registerView(d){
   const modeLabel=tableViewMode==='basic'?`Basic View (${currentUser().name})`:'Extended View (All columns)';
   return `<div class="pagehead">
-    <div><h1>Sample Register &amp; Activity Sheet</h1><div class="sub" id="filterCount">Showing ${d.length} of ${scoped().length} styles · ${modeLabel}</div></div>
+    <div><h1>Sample Register &amp; Activity Sheet</h1><div class="sub" id="filterCount">Showing ${d.length} of ${scoped().length} styles (${visibilityLabel()}) · ${modeLabel}</div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       ${tableViewMode==='basic'?'<button class="btn secondary" onclick="openBasicColumnsModal()">⚙ My Columns</button>':''}
-      <button class="btn secondary" onclick="openUploadModal()">⬆ Upload Docs</button>
+      <button class="btn green" onclick="exportActivityExcel()">↓ Export Excel (.xlsx)</button>
       <button class="btn" onclick="exportActivityCSV()">↓ Export CSV</button>
       ${hasPerm('requisition')?'<button class="btn green" onclick="openRequisitionModal()">＋ Merch Requisition</button>':''}
     </div>
@@ -1051,42 +1403,85 @@ function queueView(d){
 }
 
 function reportsView(d){
-  return `<div class="pagehead"><h1>Reports &amp; Export</h1><button onclick="exportActivityCSV()">↓ Export Activity CSV</button></div><div class="panel">${unifiedTableHTML(d)}</div>`;
+  return `<div class="pagehead">
+    <div><h1>Reports &amp; Export</h1><div class="sub">Showing ${d.length} styles (${visibilityLabel()})</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn green" onclick="exportActivityExcel()">↓ Export Excel (.xlsx)</button>
+      <button class="btn" onclick="exportActivityCSV()">↓ Export CSV</button>
+    </div>
+  </div>
+  <div class="panel">${universalSearchBar()}${unifiedTableHTML(d)}</div>`;
 }
 
-function openUploadModal(){
-  const list=scoped().slice(0,80);
+function openEditRequisitionModal(id){
+  const x=samples.find(s=>s.id===id);if(!x)return;
+  if(!canEditDeleteRequisition(x)){
+    return alert(isRequisitionAccepted(x)
+      ? 'This requisition is already Accepted and cannot be edited or deleted by Merchandiser.'
+      : 'You do not have permission to edit this requisition.');
+  }
+  const editorLabel=isEffectiveAdmin()?'Admin Requisition Editor':'Merchant Requisition Editor (Before Acceptance)';
   openModal(`
-    <div class="pagehead"><div><h2>Upload Department Documents (Auto-ZIP)</h2><div class="sub">Single or multi-file uploads auto-package into a unique .zip inside storage/&lt;fty&gt;/&lt;id&gt;/&lt;doc&gt;/</div></div><button class="btn secondary" onclick="closeModal()">✕</button></div>
-    <div class="formgrid">
-      <div class="field"><label>Style ID</label><select id="upId">${list.map(x=>`<option value="${x.id}">#${x.id} · ${esc(x.factory)} · ${esc(x.style)}</option>`).join('')}</select></div>
-      ${DOC_META.map(d=>{
-        const allowed=canUploadDoc(d);
-        return `<div class="field"><label>${esc(d.code)} · ${esc(d.label)}</label><input id="up_${d.group}_${d.key}" type="file" multiple ${allowed?'':'disabled'} title="${allowed?'Allowed (single or multiple files)':'No upload permission'}"></div>`;
-      }).join('')}
-    </div>
-    <div class="actions"><button class="btn green" onclick="saveUploads()">Build ZIP &amp; Save</button></div>
+    <div class="pagehead"><div><h2>Edit Requisition · #${x.id}</h2><div class="sub">${editorLabel} · Status: ${badge(getReviewStatus(x))}</div></div><button class="btn secondary" onclick="closeModal()">✕</button></div>
+    <form onsubmit="saveEditedRequisition(event,${x.id})">
+      <div class="formgrid">
+        <div class="field"><label>Factory</label><select name="factory">${FACTORIES.filter(f=>isEffectiveAdmin()||canAccessFactory(f)).map(f=>`<option ${f===x.factory?'selected':''}>${f}</option>`).join('')}</select></div>
+        <div class="field"><label>Requester</label><input name="requester" value="${esc(x.requester||'')}" placeholder="e.g. Mrch4" required></div>
+        <div class="field"><label>Buyer</label><select name="buyer">${master.buyers.map(b=>`<option ${b===x.buyer?'selected':''}>${esc(b)}</option>`).join('')}</select></div>
+        <div class="field"><label>Category</label><select name="category">${master.categories.map(c=>`<option ${c===x.category?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+        <div class="field"><label>Division</label><select name="division">${master.divisions.map(d=>`<option ${d===x.division?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+        <div class="field"><label>Season</label><select name="season">${master.seasons.map(s=>`<option ${s===x.season?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+        <div class="field"><label>Type</label><select name="type">${master.sampleTypes.map(t=>`<option ${t===x.type?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+        <div class="field"><label>Wash</label><select name="washing"><option value="Yes" ${x.washing!=='No'?'selected':''}>Yes</option><option value="No" ${x.washing==='No'?'selected':''}>No</option></select></div>
+        <div class="field"><label>Style No</label><input name="styleNo" value="${esc(x.styleNo||'')}" placeholder="e.g. UQ-2601" required></div>
+        <div class="field"><label>Style Name</label><input name="style" value="${esc(x.style||'')}" placeholder="e.g. Warm Smart Pants" required></div>
+        <div class="field"><label>Size</label><input name="size" value="${esc(x.size||'')}" placeholder="e.g. M / S-XL" required></div>
+        <div class="field"><label>Color</label><input name="color" value="${esc(x.color||'')}" placeholder="e.g. Navy" required></div>
+        <div class="field"><label>Fabric Composition</label><input name="fabricComposition" value="${esc(x.fabricComposition||'')}" placeholder="e.g. 100% Cotton Twill" required></div>
+        <div class="field"><label>Qty</label><input name="qty" type="number" min="1" value="${x.qty||''}" placeholder="e.g. 3" required></div>
+        <div class="field"><label>SMV (Optional)</label><input name="smv" type="number" min="0" step="0.1" value="${x.smv??''}" placeholder="e.g. 16.5"></div>
+        <div class="field"><label>Due Date</label><input name="dueDate" type="date" value="${esc(x.dueDate||'')}" required></div>
+        <div class="field full"><label>Merchandising Comment</label><textarea name="merchComment" rows="2" placeholder="e.g. Priority fit sample">${esc(x.merchComment||'')}</textarea></div>
+      </div>
+      <div class="actions">
+        <button class="btn red" type="button" onclick="deleteRequisition(${x.id})">🗑 Delete Requisition</button>
+        <button class="btn green" type="submit">Save Changes</button>
+      </div>
+    </form>
   `);
 }
-async function saveUploads(){
-  const id=+document.getElementById('upId').value;
+function saveEditedRequisition(e,id){
+  e.preventDefault();
   const x=samples.find(s=>s.id===id);if(!x)return;
-  let count=0;
-  for(const d of DOC_META){
-    if(!canUploadDoc(d))continue;
-    const files=[...(document.getElementById(`up_${d.group}_${d.key}`)?.files||[])];
-    if(!files.length)continue;
-    const running=getRunningStage(x);
-    if(running && running!==d.stage && !currentUser().isAdmin){
-      alert(`${STAGE_LABELS[running]} is Running. Cannot upload ${d.code} until ${STAGE_LABELS[running]} is on Hold.`);
-      continue;
-    }
-    const rec=await createUniqueZipPackage(x,d,files);
-    x.docs[d.group][d.key]=rec.zipName;
-    count++;
+  if(!canEditDeleteRequisition(x)){
+    return alert(isRequisitionAccepted(x)
+      ? 'This requisition is already Accepted and cannot be edited by Merchandiser.'
+      : 'You do not have permission to edit this requisition.');
   }
-  if(!count)return alert('No allowed files selected.');
-  saveAll();closeModal();render();pushNotif(currentUserId,`Built ${count} unique ZIP package(s) for #${id}`);
+  const o=Object.fromEntries(new FormData(e.target).entries());
+  x.factory=o.factory;
+  x.requester=(o.requester||'').trim();
+  x.buyer=o.buyer;
+  x.category=o.category;
+  x.division=o.division;
+  x.season=o.season;
+  x.type=o.type;
+  x.washing=o.washing==='No'?'No':'Yes';
+  x.styleNo=(o.styleNo||'').trim();
+  x.style=(o.style||'').trim();
+  x.size=(o.size||'').trim();
+  x.color=(o.color||'').trim();
+  x.fabricComposition=(o.fabricComposition||'').trim();
+  x.qty=+o.qty||1;
+  x.smv=o.smv===''?0:(+o.smv||0);
+  x.dueDate=o.dueDate;
+  x.merchComment=(o.merchComment||'').trim();
+  if(x.washing==='No' && x.stages?.Washing){
+    x.stages.Washing.status='Skipped';
+    x.stages.Washing.responsible='N/A';
+  }
+  saveAll();closeModal();render();
+  pushNotif(currentUserId,`Updated requisition #${id} (${x.styleNo}).`);
 }
 
 async function saveActionUploads(id){
@@ -1097,7 +1492,7 @@ async function saveActionUploads(id){
     const files=[...(document.getElementById(`actUp_${d.group}_${d.key}`)?.files||[])];
     if(!files.length)continue;
     const running=getRunningStage(x);
-    if(running && running!==d.stage && !currentUser().isAdmin){
+    if(running && running!==d.stage && !isEffectiveAdmin()){
       alert(`${STAGE_LABELS[running]} is Running. Cannot upload ${d.code} until ${STAGE_LABELS[running]} is on Hold.`);
       continue;
     }
@@ -1108,6 +1503,24 @@ async function saveActionUploads(id){
   if(!count)return alert('Select at least one file you are allowed to upload.');
   saveAll();render();openActionModal(id);
   pushNotif(currentUserId,`Uploaded ${count} auto-ZIP package(s) for #${id}`);
+}
+
+function deleteRequisition(id){
+  const x=samples.find(s=>s.id===id);if(!x)return;
+  if(!canEditDeleteRequisition(x)){
+    return alert(isRequisitionAccepted(x)
+      ? 'This requisition is already Accepted and cannot be deleted by Merchandiser.'
+      : 'You do not have permission to delete this requisition.');
+  }
+  if(!confirm(`Delete requisition #${x.id} (${x.styleNo} · ${x.style})? This cannot be undone.`))return;
+  samples=samples.filter(s=>s.id!==id);
+  Object.keys(storageFolder).forEach(k=>{
+    if(storageFolder[k]?.sampleId===id)delete storageFolder[k];
+  });
+  saveAll();
+  closeModal();
+  render();
+  pushNotif(currentUserId,`Deleted requisition #${id} (${x.styleNo}).`);
 }
 
 function openRiskModal(id){
@@ -1121,9 +1534,9 @@ function openRiskModal(id){
     </div>
     <form onsubmit="addRiskEntry(event,${x.id})">
       <div class="formgrid">
-        <div class="field"><label>Risk Area</label><input name="area" required ${locked?'disabled':''} placeholder="Fabric Shrinkage / Trim Delay"></div>
-        <div class="field"><label>Severity</label><select name="severity" ${locked?'disabled':''}><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
-        <div class="field"><label>Mitigation / Action</label><input name="action" required ${locked?'disabled':''} placeholder="Pre-wash test & alternative lot"></div>
+        <div class="field"><label>Risk Area</label><input name="area" required ${locked?'disabled':''} placeholder="e.g. Fabric Shrinkage / Trim Delay"></div>
+        <div class="field"><label>Severity</label><select name="severity" ${locked?'disabled':''}><option value="" selected>Please select</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+        <div class="field"><label>Mitigation / Action</label><input name="action" required ${locked?'disabled':''} placeholder="e.g. Pre-wash test & alternative lot"></div>
       </div>
       <div class="actions"><button class="btn green" type="submit" ${locked?'disabled':''}>Save RA Entry</button></div>
     </form>
@@ -1133,7 +1546,8 @@ function openRiskModal(id){
 function addRiskEntry(e,id){
   e.preventDefault();const x=samples.find(s=>s.id===id);if(!x)return;
   const o=Object.fromEntries(new FormData(e.target).entries());
-  x.riskReports.unshift({...o,by:currentUser().name,at:new Date().toISOString().slice(0,16).replace('T',' ')});
+  if(!o.severity)return alert('Please select Severity.');
+  x.riskReports.unshift({...o,by:currentUser().name,at:localDateTimeISO()});
   saveAll();openRiskModal(id);render();
 }
 function downloadRiskTemplate(){
@@ -1191,9 +1605,16 @@ function openActionModal(id){
   const revStatus=getReviewStatus(x);
   const uploadableDocs=DOC_META.filter(d=>canUploadDoc(d));
   const folderFiles=Object.values(storageFolder).filter(r=>r.sampleId===x.id);
+  const canDelete=canEditDeleteRequisition(x);
 
   openModal(`
-    <div class="pagehead"><div><h2>Action · #${x.id} (${esc(x.style)} · ${esc(x.styleNo)})</h2><div class="sub">Requester: <b>${esc(x.requester||'-')}</b> · Review: ${badge(revStatus)} · User: <b>${esc(currentUser().name)}</b> · Pattern Owner: <b>${esc(x.stages.Pattern?.responsible||'Unassigned')}</b>${runningStage?` · Active Running: <b>${STAGE_LABELS[runningStage]}</b>`:''}</div></div><button class="btn secondary" onclick="closeModal()">✕</button></div>
+    <div class="pagehead">
+      <div><h2>Action · #${x.id} (${esc(x.style)} · ${esc(x.styleNo)})</h2><div class="sub">Category: <b>${esc(x.category||'-')}</b> · Division: <b>${esc(x.division||'-')}</b> · Season: <b>${esc(x.season||'-')}</b> · Wash: <b>${esc(x.washing||'Yes')}</b> · Requester: <b>${esc(x.requester||'-')}</b> · Review: ${badge(revStatus)}${runningStage?` · Active Running: <b>${STAGE_LABELS[runningStage]}</b>`:''}</div></div>
+      <div style="display:flex;gap:6px">
+        ${canDelete?`<button class="btn red" onclick="deleteRequisition(${x.id})">🗑 Delete</button>`:''}
+        <button class="btn secondary" onclick="closeModal()">✕</button>
+      </div>
+    </div>
     ${hasPerm('coord_accept')?`<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn green" onclick="openCoordAcceptModal(${x.id},'Accepted')">${revStatus==='Accepted'?'Update Review (Accepted)':'Review &amp; Accept'}</button>
       <button class="btn red" onclick="openCoordAcceptModal(${x.id},'Unaccepted')">Mark Unaccepted (Issue)</button>
@@ -1221,7 +1642,7 @@ function openActionModal(id){
         return `<div class="field"><label>${STAGE_LABELS[st]}</label>
           <div style="display:flex;gap:4px">
             <select id="assignSel_${st}" style="flex:1">
-              <option value="" ${!curOwner?'selected':''}>-- Unassigned --</option>
+              <option value="" ${!curOwner?'selected':''}>Please select</option>
               ${pool.map(p=>`<option value="${esc(p)}" ${p===curOwner?'selected':''}>${esc(p)}</option>`).join('')}
             </select>
             <button class="btn small" type="button" onclick="assignStageOwner(${x.id},'${st}',document.getElementById('assignSel_${st}').value)">Assign</button>
@@ -1230,22 +1651,22 @@ function openActionModal(id){
       }).join('')}</div></div>`:''}
     ${allowedStages.length?`<div class="panel"><h3>Your Stage Controls (Start auto-assigns you)</h3>${allowedStages.map(st=>{
       const z=x.stages[st]||{};
-      const lockedByOtherRunning=!!(runningStage && runningStage!==st && !currentUser().isAdmin);
+      const lockedByOtherRunning=!!(runningStage && runningStage!==st && !isEffectiveAdmin());
       const incompletePrior=(st==='Pattern')?null:hasIncompletePriorStage(x,st);
       const missingDocs=missingDocsForStage(x,st);
-      const startDisabled=lockedByOtherRunning || (!!incompletePrior && !currentUser().isAdmin && z.status!=='Hold');
-      const completeDisabled=lockedByOtherRunning || (!!incompletePrior && !currentUser().isAdmin) || (missingDocs.length>0 && !currentUser().isAdmin);
+      const startDisabled=lockedByOtherRunning || (!!incompletePrior && !isEffectiveAdmin() && z.status!=='Hold');
+      const completeDisabled=lockedByOtherRunning || (!!incompletePrior && !isEffectiveAdmin()) || (missingDocs.length>0 && !isEffectiveAdmin());
       const holdDisabled=lockedByOtherRunning;
       const lockMsg=lockedByOtherRunning
         ? `<div class="sub" style="color:#b3343d">Locked: ${STAGE_LABELS[runningStage]} is Running. Hold ${STAGE_LABELS[runningStage]} first.</div>`
-        : (incompletePrior && !currentUser().isAdmin ? `<div class="sub" style="color:#99600a">Waiting: Complete ${STAGE_LABELS[incompletePrior]} first.</div>` : '');
+        : (incompletePrior && !isEffectiveAdmin() ? `<div class="sub" style="color:#99600a">Waiting: Complete ${STAGE_LABELS[incompletePrior]} first.</div>` : '');
       const docMsg=missingDocs.length
         ? `<div class="sub" style="color:#b3343d">Upload required before Complete: <b>${esc(missingDocs.join(', '))}</b></div>`
         : '';
       return `<div class="stage-row">
         <div><b>${STAGE_LABELS[st]}</b> ${stageDisplayStatus(z,z.responsible)} <span class="sub">(${esc(z.responsible||'Unassigned')})</span><div class="sub">${esc(z.comment||'')}</div>${lockMsg}${docMsg}</div>
         <div class="stage-controls">
-          <input id="actCmt_${st}" placeholder="Comment (mandatory for Hold)" value="${esc(z.comment||'')}">
+          <input id="actCmt_${st}" placeholder="e.g. Hold reason required" value="${esc(z.comment||'')}">
           <div style="display:flex;gap:5px;flex-wrap:wrap">
             <button class="btn small" ${startDisabled?'disabled':''} onclick="doStage(${x.id},'${st}','Running')">${z.status==='Hold'?'Resume':'Start'}</button>
             <button class="btn small green" ${completeDisabled?'disabled':''} onclick="doStage(${x.id},'${st}','Completed')">Complete</button>
@@ -1266,14 +1687,14 @@ function openActionModal(id){
 function doStage(id,st,status){
   const x=samples.find(s=>s.id===id);if(!x)return;
   const runningStage=getRunningStage(x);
-  if(runningStage && runningStage!==st && !currentUser().isAdmin){
+  if(runningStage && runningStage!==st && !isEffectiveAdmin()){
     return alert(`${STAGE_LABELS[runningStage]} is currently Running. Hold ${STAGE_LABELS[runningStage]} first before taking action.`);
   }
   const incompletePrior=(st==='Pattern')?null:hasIncompletePriorStage(x,st);
-  if((status==='Running' || status==='Completed') && incompletePrior && !currentUser().isAdmin){
+  if((status==='Running' || status==='Completed') && incompletePrior && !isEffectiveAdmin()){
     return alert(`Complete ${STAGE_LABELS[incompletePrior]} first before starting or completing ${STAGE_LABELS[st]}.`);
   }
-  if(status==='Completed' && !currentUser().isAdmin){
+  if(status==='Completed' && !isEffectiveAdmin()){
     const missing=missingDocsForStage(x,st);
     if(missing.length){
       return alert(`Admin upload policy: Upload ${missing.join(', ')} before marking ${STAGE_LABELS[st]} as Completed.`);
@@ -1281,7 +1702,7 @@ function doStage(id,st,status){
   }
   const cmt=(document.getElementById('actCmt_'+st)?.value||'').trim();
   if(status==='Hold'&&!cmt)return alert('Comment is mandatory for Hold.');
-  const z=x.stages[st],now=new Date().toISOString().slice(0,16).replace('T',' ');
+  const z=x.stages[st],now=localDateTimeISO();
   const actorName=currentUser().name.replace(/\s*\(.*?\)\s*/g,'').trim()||currentUser().name;
   const revStatus=getReviewStatus(x);
   if(status==='Running'){
@@ -1297,6 +1718,7 @@ function doStage(id,st,status){
     if(!z.startTime)z.startTime=now;
     z.endTime=now;
     if(!z.responsible)z.responsible=actorName;
+    if(st==='Dispatch')x.submissionDate=now;
   }
   z.status=status;if(cmt)z.comment=cmt;
   if(status==='Completed'){
@@ -1332,13 +1754,13 @@ function openCoordAcceptModal(id,mode='Accepted'){
             const curOwner=x.stages[st]?.responsible||'';
             return `<div class="field"><label>${STAGE_LABELS[st]}</label>
               <select id="coordAssign_${st}">
-                <option value="" ${!curOwner?'selected':''}>-- Unassigned --</option>
+                <option value="" ${!curOwner?'selected':''}>Please select</option>
                 ${pool.map(p=>`<option value="${esc(p)}" ${p===curOwner?'selected':''}>${esc(p)}</option>`).join('')}
               </select></div>`;
           }).join('')}</div>
         </div>
       </div>
-      <div class="field"><label>Review Comment ${isUnaccept?'(Issue details) *':'*'}</label><textarea name="comment" required rows="2" placeholder="${isUnaccept?'Describe fabric, trim, spec, or techpack issue...':'Verified and accepted for pattern assignment'}">${esc(x.coordComment||'')}</textarea></div>
+      <div class="field"><label>Review Comment ${isUnaccept?'(Issue details) *':'*'}</label><textarea name="comment" required rows="2" placeholder="${isUnaccept?'e.g. Missing trim card or fabric shade mismatch':'e.g. Verified and accepted for pattern assignment'}">${esc(x.coordComment||'')}</textarea></div>
       <div class="actions"><button class="btn ${isUnaccept?'red':'green'}" type="submit" id="coordSubmitBtn">${isUnaccept?'Save Unaccepted':'Save Accepted'}</button></div>
     </form>
   `);
@@ -1399,30 +1821,286 @@ function submitCoordReview(e,id){
   pushNotif(currentUserId,`Accepted #${id} after coordinator review.`);
 }
 
-function openRequisitionModal(){
-  const defF=document.getElementById('factoryScope').value==='ALL'?'CIPL':document.getElementById('factoryScope').value;
-  const autoReqDate=todayISO();
-  const defRequester=currentUser().name.replace(/\s*\(.*?\)\s*/g,'').trim()||currentUser().name;
+function downloadRequisitionTemplate(){
+  const allowedFactories=FACTORIES.filter(f=>canAccessFactory(f));
+  const allBuyers=[...master.buyers];
+  const washOpts=['Yes','No'];
+
+  const headers=['Factory','Requester','Buyer','Category','Division','Season','Type','Wash','Style No','Style Name','Size','Color','Fabric Composition','Qty','SMV (Optional)','Due Date','Comment'];
+
+  const reqRows=[
+    {style:1,height:28,cells:headers},
+    ...Array.from({length:199},(_,ri)=>({style:0,height:20,cells:headers.map((h,ci)=>
+      ri>0?'':ci===1?loginUserName():([0,2,3,4,5,6,7].includes(ci)?'Please select':''))}))
+  ];
+
+  const listLen=Math.max(allowedFactories.length,allBuyers.length,master.categories.length,master.divisions.length,master.seasons.length,master.sampleTypes.length,washOpts.length,1);
+  const listRows=[
+    {style:1,height:24,cells:['Factory','Buyer','Category','Division','Season','Type','Wash']},
+    ...Array.from({length:listLen},(_,i)=>({
+      style:3,height:20,cells:[
+        allowedFactories[i]||'',
+        allBuyers[i]||'',
+        master.categories[i]||'',
+        master.divisions[i]||'',
+        master.seasons[i]||'',
+        master.sampleTypes[i]||'',
+        washOpts[i]||''
+      ]
+    }))
+  ];
+
+  const refRange=(col,arr)=>`Dropdown_Lists!$${col}$2:$${col}$${Math.max(2,arr.length+1)}`;
+  const definedNames=[
+    {name:'List_Factory',ref:refRange('A',allowedFactories)},
+    {name:'List_Buyer',ref:refRange('B',allBuyers)},
+    {name:'List_Category',ref:refRange('C',master.categories)},
+    {name:'List_Division',ref:refRange('D',master.divisions)},
+    {name:'List_Season',ref:refRange('E',master.seasons)},
+    {name:'List_Type',ref:refRange('F',master.sampleTypes)},
+    {name:'List_Wash',ref:refRange('G',washOpts)}
+  ];
+
+  const validations=[
+    {sqref:'A2:A200',formula1:'List_Factory'},
+    {sqref:'C2:C200',formula1:'List_Buyer'},
+    {sqref:'D2:D200',formula1:'List_Category'},
+    {sqref:'E2:E200',formula1:'List_Division'},
+    {sqref:'F2:F200',formula1:'List_Season'},
+    {sqref:'G2:G200',formula1:'List_Type'},
+    {sqref:'H2:H200',formula1:'List_Wash'}
+  ];
+
+  const blob=buildXlsxBlob([
+    {
+      name:'Requisitions',
+      widths:[12,18,18,18,13,12,14,10,15,22,11,13,22,9,14,14,24],
+      rows:reqRows,
+      freezeRows:1,
+      validations
+    },
+    {
+      name:'Dropdown_Lists',
+      widths:[15,20,18,13,12,14,10],
+      rows:listRows,
+      freezeRows:1
+    }
+  ],definedNames);
+
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Merch_Requisition_Template.xlsx';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function parseBulkRowsFromText(text){
+  const rows=[];
+  if(text.includes('<Worksheet') || text.includes('<Row')){
+    const doc=new DOMParser().parseFromString(text,'text/xml');
+    const sheets=[...doc.getElementsByTagName('Worksheet')];
+    const reqSheet=sheets.find(s=>s.getAttribute('ss:Name')==='Requisitions')||sheets[0];
+    if(!reqSheet)return rows;
+    const trs=[...reqSheet.getElementsByTagName('Row')];
+    trs.forEach((tr,idx)=>{
+      if(idx===0)return;
+      const cells=[...tr.getElementsByTagName('Cell')].map(c=>(c.textContent||'').trim());
+      if(cells.some(Boolean))rows.push({rowNum:idx+1,cells});
+    });
+    return rows;
+  }
+  const sep=text.includes('\t')?'\t':',';
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  lines.forEach((line,idx)=>{
+    if(idx===0)return;
+    const cols=line.split(sep).map(v=>v.replace(/^"|"$/g,'').trim());
+    if(cols.some(Boolean))rows.push({rowNum:idx+1,cells:cols});
+  });
+  return rows;
+}
+
+function validateBulkRows(rows){
+  const allowedFactories=FACTORIES.filter(ft=>canAccessFactory(ft));
+  const validBuyers=new Set(master.buyers);
+  const validCategories=new Set(master.categories);
+  const validDivisions=new Set(master.divisions);
+  const validSeasons=new Set(master.seasons);
+  const validTypes=new Set(master.sampleTypes);
+  const validWash=new Set(['Yes','No']);
+
+  // Skip untouched template rows (only Requester and "Please select" filled)
+  const filled=rows.filter(entry=>(Array.isArray(entry?.cells)?entry.cells:entry).some((v,ci)=>ci!==1&&v&&v!=='Please select'));
+
+  return filled.map((entry,i)=>{
+    const rowNum=entry?.rowNum||(i+2);
+    const r=Array.isArray(entry?.cells)?entry.cells:entry;
+    const [factory,enteredRequester,buyer,category,division,season,type,washing,styleNo,style,size,color,fabric,qty,smv,dueDate,comment]=r;
+    const requester=enteredRequester||loginUserName();
+    const errs=[];
+    if(!factory || !allowedFactories.includes(factory))errs.push(`Factory "${factory||''}" not in dropdown`);
+    if(!requester)errs.push('Requester required');
+    if(!buyer || !validBuyers.has(buyer))errs.push(`Buyer "${buyer||''}" not in dropdown`);
+    if(!category || !validCategories.has(category))errs.push(`Category "${category||''}" not in dropdown`);
+    if(!division || !validDivisions.has(division))errs.push(`Division "${division||''}" not in dropdown`);
+    if(!season || !validSeasons.has(season))errs.push(`Season "${season||''}" not in dropdown`);
+    if(!type || !validTypes.has(type))errs.push(`Type "${type||''}" not in dropdown`);
+    if(!washing || !validWash.has(washing))errs.push(`Wash "${washing||''}" must be Yes/No`);
+    if(!styleNo)errs.push('Style No required');
+    if(!style)errs.push('Style Name required');
+    if(!size)errs.push('Size required');
+    if(!color)errs.push('Color required');
+    if(!fabric)errs.push('Fabric required');
+    if(!qty || isNaN(+qty) || +qty<1)errs.push('Qty required');
+    if(!dueDate)errs.push('Due Date required');
+    if(!comment)errs.push('Comment required');
+
+    return {
+      rowNum,
+      data:{factory,requester,buyer,category,division,season,type,washing,styleNo,style,size,color,fabric,qty:+qty,smv:(smv===''||smv===undefined)?0:(+smv||0),dueDate,comment},
+      errors:errs,
+      valid:errs.length===0
+    };
+  });
+}
+
+async function handleBulkRequisitionUpload(e){
+  const f=e.target.files?.[0];if(!f)return;
+  e.target.value='';
+  try{
+    let rows=[];
+    if(/\.xlsx$/i.test(f.name)){
+      rows=await parseXlsxRowsFromArrayBuffer(await f.arrayBuffer());
+    }else{
+      rows=parseBulkRowsFromText(await f.text());
+    }
+    const reviewed=validateBulkRows(rows);
+    if(!reviewed.length)return alert('No data rows found in the uploaded template.');
+    pendingTemplateReview={fileName:f.name,rows:reviewed};
+    openTemplateReviewModal();
+  }catch(err){
+    alert('Failed to read template: '+err.message);
+  }
+}
+
+function openTemplateReviewModal(){
+  if(!pendingTemplateReview)return;
+  const {fileName,rows}=pendingTemplateReview;
+  const validCount=rows.filter(r=>r.valid).length;
+  const errorCount=rows.length-validCount;
+
   openModal(`
-    <div class="pagehead"><div><h2>New Merch Requisition</h2><div class="sub">Requested Date auto-generated: <b>${autoReqDate}</b> · Starts as Reviewing (unassigned)</div></div><button class="btn secondary" onclick="closeModal()">✕</button></div>
+    <div class="pagehead">
+      <div><h2>Template Review · ${esc(fileName)}</h2><div class="sub">All template rows shown: <b>${rows.length}</b> · Valid: <b style="color:#0e6b4a">${validCount}</b> · Errors: <b style="color:#b3343d">${errorCount}</b></div></div>
+      <button class="btn secondary" onclick="cancelTemplateReview()">Cancel</button>
+    </div>
+    <div class="tablewrap" style="max-height:60vh">
+      <table>
+        <thead><tr><th>Row</th><th>Status</th><th>Factory</th><th>Requester</th><th>Buyer</th><th>Category</th><th>Division</th><th>Season</th><th>Type</th><th>Wash</th><th>Style No</th><th>Style</th><th>Size</th><th>Color</th><th>Fabric</th><th>Qty</th><th>SMV</th><th>Due</th><th>Comment</th><th>Validation Notes</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr>
+          <td>${r.rowNum}</td>
+          <td>${r.valid?badge('Completed'):badge('Unaccepted')}</td>
+          <td>${esc(r.data.factory||'')}</td>
+          <td>${esc(r.data.requester||'')}</td>
+          <td>${esc(r.data.buyer||'')}</td>
+          <td>${esc(r.data.category||'')}</td>
+          <td>${esc(r.data.division||'')}</td>
+          <td>${esc(r.data.season||'')}</td>
+          <td>${esc(r.data.type||'')}</td>
+          <td>${esc(r.data.washing||'')}</td>
+          <td>${esc(r.data.styleNo||'')}</td>
+          <td>${esc(r.data.style||'')}</td>
+          <td>${esc(r.data.size||'')}</td>
+          <td>${esc(r.data.color||'')}</td>
+          <td>${esc(r.data.fabric||'')}</td>
+          <td>${esc(r.data.qty||'')}</td>
+          <td>${esc(r.data.smv??'')}</td>
+          <td>${esc(r.data.dueDate||'')}</td>
+          <td>${esc(r.data.comment||'')}</td>
+          <td>${r.valid?'<span class="sub" style="color:#0e6b4a">Ready</span>':`<span style="color:#b3343d">${esc(r.errors.join('; '))}</span>`}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" onclick="cancelTemplateReview()">Cancel</button>
+      <button class="btn green" ${errorCount>0?'disabled title="Fix validation errors before proceeding"':''} onclick="proceedTemplateImport()">Proceed &amp; Import (${validCount})</button>
+    </div>
+  `);
+}
+
+function cancelTemplateReview(){
+  pendingTemplateReview=null;
+  closeModal();
+}
+
+function proceedTemplateImport(){
+  if(!pendingTemplateReview)return;
+  const rows=pendingTemplateReview.rows;
+  if(rows.some(r=>!r.valid))return alert('Cannot proceed while rows have validation errors. Click Cancel and fix the template.');
+
+  let nextId=Math.max(1000,...samples.map(s=>s.id));
+  const created=rows.map(r=>{
+    const d=r.data;
+    const id=++nextId;
+    const stages={};
+    WORK_STAGES.forEach(st=>{
+      if(st==='Washing' && d.washing==='No'){
+        stages[st]={status:'Skipped',responsible:'N/A',startTime:'',endTime:'',comment:'No wash'};
+      }else{
+        stages[st]={status:'Pending',responsible:'',startTime:'',endTime:'',comment:''};
+      }
+    });
+    return {
+      id,tagId:`TAG-${d.factory}-${id}`,factory:d.factory,requester:d.requester,buyer:d.buyer,category:d.category,division:d.division,
+      season:d.season,type:d.type,styleNo:d.styleNo,style:d.style,color:d.color,fabricComposition:d.fabric,size:d.size,
+      qty:d.qty,smv:d.smv,requestedDate:todayISO(),dueDate:d.dueDate,washing:d.washing,sketch:makeSketchDataURL(d.factory),
+      coordStatus:'Pending',reviewStatus:'Reviewing',merchComment:d.comment.trim(),coordComment:'',
+      allocation:{patternMaker:'',sewingLine:master.sewingLines[0],qaInspector:''},
+      responsibles:{},stages,current:'Reviewing',approval:'Pending',
+      docs:{mer:{tp:'',tm:''},ptn:{ps:''},qc:{bw:'',aw:'',er:''}},riskReports:[]
+    };
+  });
+
+  samples=[...created,...samples];
+  pendingTemplateReview=null;
+  saveAll();
+  closeModal();
+  render();
+  pushNotif(currentUserId,`Imported ${created.length} requisition(s) after review.`);
+}
+
+function openRequisitionModal(){
+  const autoReqDate=todayISO();
+  const allowedFactories=FACTORIES.filter(f=>canAccessFactory(f));
+  openModal(`
+    <div class="pagehead"><div><h2>New Merch Requisition</h2><div class="sub">Requested Date auto-generated: <b>${autoReqDate}</b> · All dropdowns default to "Please select"; balance &amp; text fields blank with inactive examples</div></div><button class="btn secondary" onclick="closeModal()">✕</button></div>
+    <div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn secondary" type="button" onclick="downloadRequisitionTemplate()">⬇ Download Template</button>
+      <label class="btn" style="margin:0">⬆ Upload Multi Requests <input type="file" accept=".xlsx,.csv,.tsv,.xml,.xls" style="display:none" onchange="handleBulkRequisitionUpload(event)"></label>
+      <span class="sub">Opens a review window before import. All fields mandatory except SMV.</span>
+    </div>
     <form onsubmit="createReq(event)">
       <div class="formgrid">
-        <div class="field"><label>Factory</label><select name="factory">${FACTORIES.filter(f=>canAccessFactory(f)).map(f=>`<option ${f===defF?'selected':''}>${f}</option>`).join('')}</select></div>
-        <div class="field"><label>Merchandising Requester Name</label><input name="requester" value="${esc(defRequester)}" required></div>
-        <div class="field"><label>Buyer</label><select name="buyer">${master.buyers.map(b=>`<option>${esc(b)}</option>`).join('')}</select></div>
-        <div class="field"><label>Type</label><select name="type">${master.sampleTypes.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>
-        <div class="field"><label>Style No</label><input name="styleNo" required></div>
-        <div class="field"><label>Style Name</label><input name="style" required></div>
-        <div class="field"><label>Size</label><input name="size" value="M" required></div>
-        <div class="field"><label>Color</label><input name="color" value="Navy" required></div>
-        <div class="field"><label>Fabric Composition</label><input name="fabricComposition" value="100% Cotton Twill" required></div>
-        <div class="field"><label>Qty</label><input name="qty" type="number" min="1" value="3" required></div>
-        <div class="field"><label>SMV (min)</label><input name="smv" type="number" min="0" step="0.1" value="16" required></div>
+        <div class="field"><label>Factory</label><select name="factory" required><option value="" selected>Please select</option>${allowedFactories.map(f=>`<option value="${f}">${f}</option>`).join('')}</select></div>
+        <div class="field"><label>Merchandising Requester Name</label><input name="requester" value="${esc(loginUserName())}" readonly required></div>
+        <div class="field"><label>Buyer</label><select name="buyer" required><option value="" selected>Please select</option>${master.buyers.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select></div>
+        <div class="field"><label>Category</label><select name="category" required><option value="" selected>Please select</option>${master.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+        <div class="field"><label>Division</label><select name="division" required><option value="" selected>Please select</option>${master.divisions.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select></div>
+        <div class="field"><label>Season</label><select name="season" required><option value="" selected>Please select</option>${master.seasons.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></div>
+        <div class="field"><label>Type</label><select name="type" required><option value="" selected>Please select</option>${master.sampleTypes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div>
+        <div class="field"><label>Wash</label><select name="washing" required><option value="" selected>Please select</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+        <div class="field"><label>Style No</label><input name="styleNo" value="" placeholder="e.g. UQ-2601" required></div>
+        <div class="field"><label>Style Name</label><input name="style" value="" placeholder="e.g. Warm Smart Pants" required></div>
+        <div class="field"><label>Size</label><input name="size" value="" placeholder="e.g. M / S-XL" required></div>
+        <div class="field"><label>Color</label><input name="color" value="" placeholder="e.g. Navy" required></div>
+        <div class="field"><label>Fabric Composition</label><input name="fabricComposition" value="" placeholder="e.g. 100% Cotton Twill" required></div>
+        <div class="field"><label>Qty</label><input name="qty" type="number" min="1" value="" placeholder="e.g. 3" required></div>
+        <div class="field"><label>SMV (Optional)</label><input name="smv" type="number" min="0" step="0.1" value="" placeholder="e.g. 16.5"></div>
+        <div class="field"><label>Balance Qty</label><input name="balanceQty" type="text" value="" placeholder="e.g. 0.00" readonly></div>
         <div class="field"><label>Requested Date (Auto)</label><input name="requestedDate" value="${autoReqDate}" readonly></div>
-        <div class="field"><label>Due Date</label><input name="dueDate" type="date" value="2026-12-30" required></div>
+        <div class="field"><label>Due Date</label><input name="dueDate" type="date" value="" required></div>
         <div class="field"><label>TP (Techpack &amp; Spec) Upload</label><input id="reqTpFile" type="file" multiple></div>
         <div class="field"><label>Trim Card Upload</label><input id="reqTmFile" type="file" multiple></div>
-        <div class="field full"><label>Merchandising Comment</label><textarea name="merchComment" rows="2" placeholder="Notes for coordinator &amp; production stages"></textarea></div>
+        <div class="field full"><label>Merchandising Comment</label><textarea name="merchComment" rows="2" placeholder="e.g. Notes for coordinator &amp; production stages"></textarea></div>
       </div>
       <div class="actions"><button class="btn green" type="submit">Submit</button></div>
     </form>
@@ -1430,18 +2108,28 @@ function openRequisitionModal(){
 }
 async function createReq(e){
   e.preventDefault();const o=Object.fromEntries(new FormData(e.target).entries());
+  if(!o.factory||!o.buyer||!o.category||!o.division||!o.season||!o.type||!o.washing){
+    return alert('Please select all dropdown fields (Factory, Buyer, Category, Division, Season, Type, Wash).');
+  }
   const id=Math.max(1000,...samples.map(s=>s.id))+1;
   const draft={id,factory:o.factory,styleNo:o.styleNo};
   const tpFiles=[...(document.getElementById('reqTpFile')?.files||[])];
   const tmFiles=[...(document.getElementById('reqTmFile')?.files||[])];
   const tpZip=tpFiles.length?(await createUniqueZipPackage(draft,DOC_META[0],tpFiles)).zipName:'';
   const tmZip=tmFiles.length?(await createUniqueZipPackage(draft,DOC_META[1],tmFiles)).zipName:'';
-  const stages={};WORK_STAGES.forEach(s=>stages[s]={status:'Pending',responsible:'',startTime:'',endTime:'',comment:''});
+  const washing=o.washing==='No'?'No':'Yes';
+  const stages={};
+  WORK_STAGES.forEach(s=>{
+    if(s==='Washing'&&washing==='No')stages[s]={status:'Skipped',responsible:'N/A',startTime:'',endTime:'',comment:'No wash'};
+    else stages[s]={status:'Pending',responsible:'',startTime:'',endTime:'',comment:''};
+  });
   samples.unshift({
-    id,tagId:`TAG-${o.factory}-${id}`,factory:o.factory,requester:o.requester||'',buyer:o.buyer,styleNo:o.styleNo,style:o.style,type:o.type,
-    size:o.size||'M',color:o.color||'',fabricComposition:o.fabricComposition||'',qty:+o.qty||1,smv:+o.smv||0,
+    id,tagId:`TAG-${o.factory}-${id}`,factory:o.factory,requester:(o.requester||'').trim(),buyer:o.buyer,
+    category:o.category,division:o.division,
+    styleNo:(o.styleNo||'').trim(),style:(o.style||'').trim(),season:o.season,type:o.type,
+    size:(o.size||'').trim(),color:(o.color||'').trim(),fabricComposition:(o.fabricComposition||'').trim(),qty:+o.qty||1,smv:o.smv===''?0:(+o.smv||0),
     requestedDate:o.requestedDate||todayISO(),dueDate:o.dueDate,
-    washing:'Yes',sketch:makeSketchDataURL(o.factory),coordStatus:'Pending',reviewStatus:'Reviewing',
+    washing,sketch:makeSketchDataURL(o.factory),coordStatus:'Pending',reviewStatus:'Reviewing',
     merchComment:(o.merchComment||'').trim(),coordComment:'',
     allocation:{patternMaker:'',sewingLine:master.sewingLines[0],qaInspector:''},
     responsibles:{},stages,current:'Reviewing',approval:'Pending',docs:{mer:{tp:tpZip,tm:tmZip},ptn:{ps:''},qc:{bw:'',aw:'',er:''}},riskReports:[]
@@ -1449,8 +2137,65 @@ async function createReq(e){
   saveAll();closeModal();render();
 }
 
+function exportEntireDataJSON(){
+  const payload={
+    version:'Global_SampleHub',
+    exportedAt:localDateTimeISO(),
+    samples,master,users,notifications,tableViewMode,userBasicCols,storageFolder,visibilityDays
+  };
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  a.download=`Global_SampleHub_Backup_${todayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importEntireDataJSON(e){
+  const f=e.target.files?.[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const p=JSON.parse(String(reader.result||'{}'));
+      if(!Array.isArray(p.samples) || !Array.isArray(p.users) || !p.master)return alert('Invalid backup JSON file.');
+      if(!confirm(`Replace ALL current data with ${p.samples.length} styles and ${p.users.length} users from backup?`))return;
+      samples=p.samples;
+      master=Object.assign(structuredClone(DEFAULT_MASTER),p.master);
+      users=p.users;
+      notifications=Array.isArray(p.notifications)?p.notifications:[];
+      tableViewMode=p.tableViewMode==='extended'?'extended':'basic';
+      userBasicCols=p.userBasicCols||{};
+      storageFolder=p.storageFolder||{};
+      visibilityDays=p.visibilityDays||'15';
+      currentUserId=users[0]?.id||'admin';
+      saveAll();
+      init();
+      pushNotif(currentUserId,'Entire system data imported successfully.');
+    }catch(err){
+      alert('Failed to parse JSON: '+err.message);
+    }
+  };
+  reader.readAsText(f);
+}
+
+function toggleManagerApproval(ui,approved){
+  if(currentUser().id!=='admin')return alert('Only root Admin can approve or revoke Manager access.');
+  users[ui].adminApproved=approved;
+  users[ui].isAdmin=approved;
+  saveAll();
+  const us=document.getElementById('userSelect');
+  if(us){us.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)}${u.role==='Manager'&&!u.adminApproved?' [Pending]':''}</option>`).join('');us.value=currentUserId;}
+  buildNav();render();
+}
+
 function adminPanelView(){
+  const isRootAdmin=(currentUser().id==='admin');
   return `<div class="pagehead"><h1>Admin Panel · User Access, Upload Policy &amp; Master Lists</h1></div>
+  <section class="panel"><h3>Entire Data Export / Import (Backup &amp; Restore)</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn" onclick="exportEntireDataJSON()">⬇ Export Entire Data (JSON)</button>
+      <label class="btn amber" style="margin:0">⬆ Import Entire Data (JSON) <input type="file" accept=".json" style="display:none" onchange="importEntireDataJSON(event)"></label>
+      <span class="sub">Includes samples, users, permissions, master lists, storage folder &amp; user column setups.</span>
+    </div>
+  </section>
   <section class="panel"><h3>Upload Policy Controls (Complete Without Upload)</h3>
     <label class="check-box">
       <input type="checkbox" ${master.requireUploadForComplete?'checked':''} onchange="master.requireUploadForComplete=this.checked;saveAll();render()">
@@ -1472,8 +2217,9 @@ function adminPanelView(){
         <div class="formgrid">
           <div class="field"><label>User Name</label><input name="name" required placeholder="e.g. Arif Mia (Pattern)"></div>
           <div class="field"><label>Role</label><select name="role">
+            <option value="" selected>Please select</option>
             <option value="Custom">Custom</option>
-            <option value="Manager">Manager</option>
+            <option value="Manager">Manager (Requires Admin Approval)</option>
             <option value="Coordinator">Coordinator</option>
             <option value="Merchandiser">Merchandiser</option>
             <option value="Pattern">Pattern</option>
@@ -1485,7 +2231,8 @@ function adminPanelView(){
             <option value="FinalQA">FinalQA</option>
           </select></div>
           <div class="field"><label>Factory Scope</label><select name="factoryScope">
-            <option value="CIPL" selected>CIPL</option>
+            <option value="" selected>Please select</option>
+            <option value="CIPL">CIPL</option>
             <option value="ALL">ALL Factories</option>
             ${FACTORIES.filter(f=>f!=='CIPL').map(f=>`<option value="${f}">${f}</option>`).join('')}
           </select></div>
@@ -1497,29 +2244,35 @@ function adminPanelView(){
       </form>
     </section>
     <section class="panel"><h3>User-Wise Access Matrix</h3>
-      ${users.map((u,ui)=>`<div class="panel" style="padding:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-          <b>${esc(u.name)}</b>
-          <div style="display:flex;gap:5px;align-items:center">
-            <select onchange="setUserFactory(${ui},this.value)" ${u.id==='admin'?'disabled':''}>
-              <option value="ALL" ${(u.factories||[]).includes('ALL')?'selected':''}>ALL</option>
-              ${FACTORIES.map(f=>`<option value="${f}" ${!(u.factories||[]).includes('ALL')&&(u.factories||[]).includes(f)?'selected':''}>${f}</option>`).join('')}
-            </select>
-            <span class="badge">${u.isAdmin?'ALL ACCESS':'CUSTOM'}</span>
-            ${u.id!=='admin'?`<button class="btn small red" onclick="deleteUser(${ui})">Remove</button>`:''}
+      ${users.map((u,ui)=>{
+        const isMgr=(u.role==='Manager');
+        const approved=!!u.adminApproved;
+        const lockedRow=(u.id==='admin') || (isMgr && !isRootAdmin);
+        return `<div class="panel" style="padding:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <b>${esc(u.name)}</b>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              <select onchange="setUserFactory(${ui},this.value)" ${lockedRow?'disabled':''}>
+                <option value="ALL" ${(u.factories||[]).includes('ALL')?'selected':''}>ALL</option>
+                ${FACTORIES.map(f=>`<option value="${f}" ${!(u.factories||[]).includes('ALL')&&(u.factories||[]).includes(f)?'selected':''}>${f}</option>`).join('')}
+              </select>
+              ${isMgr?`<label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" ${approved?'checked':''} ${isRootAdmin?'':'disabled'} onchange="toggleManagerApproval(${ui},this.checked)">Admin Approved</label>`:''}
+              <span class="badge">${u.id==='admin'?'ROOT ADMIN':(isMgr?(approved?'APPROVED MGR':'PENDING MGR'):'CUSTOM')}</span>
+              ${u.id!=='admin' && isRootAdmin?`<button class="btn small red" onclick="deleteUser(${ui})">Remove</button>`:''}
+            </div>
           </div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:8px">
-          ${PERMISSION_KEYS.map(p=>`<label class="sub" style="display:flex;gap:5px;align-items:center"><input type="checkbox" ${u.isAdmin||u.perms?.[p.key]?'checked':''} ${u.isAdmin?'disabled':''} onchange="togglePerm(${ui},'${p.key}',this.checked)">${esc(p.label)}</label>`).join('')}
-        </div>
-      </div>`).join('')}
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:8px">
+            ${PERMISSION_KEYS.map(p=>`<label class="sub" style="display:flex;gap:5px;align-items:center"><input type="checkbox" ${isEffectiveAdmin(u)||u.perms?.[p.key]?'checked':''} ${lockedRow||isEffectiveAdmin(u)?'disabled':''} onchange="togglePerm(${ui},'${p.key}',this.checked)">${esc(p.label)}</label>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
     </section>
   </div>
   <section class="panel"><h3>Locked Master Dropdowns</h3>
     <div class="admin-cols">
-      ${[['buyers','Buyers'],['sampleTypes','Sample Types'],['patternMakers','Pattern Makers'],['sewingLines','Sewing Lines'],['qaInspectors','QA Inspectors']].map(([k,t])=>`<div style="margin-bottom:10px">
+      ${[['buyers','Buyers'],['categories','Categories'],['divisions','Divisions'],['seasons','Seasons'],['sampleTypes','Sample Types'],['patternMakers','Pattern Makers'],['sewingLines','Sewing Lines'],['qaInspectors','QA Inspectors']].map(([k,t])=>`<div style="margin-bottom:10px">
         <b>${t}</b>
-        <div style="display:flex;gap:6px;margin-top:4px"><input id="m_${k}" placeholder="Add ${t}..."><button class="btn small green" onclick="addMaster('${k}')">Add</button></div>
+        <div style="display:flex;gap:6px;margin-top:4px"><input id="m_${k}" placeholder="e.g. Add ${t}..."><button class="btn small green" onclick="addMaster('${k}')">Add</button></div>
         <div class="tag-list">${(master[k]||[]).map((v,i)=>`<span class="tag">${esc(v)}<button onclick="master['${k}'].splice(${i},1);saveAll();render()">×</button></span>`).join('')}</div>
       </div>`).join('')}
     </div>
@@ -1535,10 +2288,11 @@ function addNewUser(e){
   const perms={};
   PERMISSION_KEYS.forEach(p=>{perms[p.key]=fd.get('perm_'+p.key)==='on';});
   const id='user_'+Date.now();
-  users.push({id,name,role,factories:[fScope],isAdmin:role==='Manager',perms});
+  const isMgr=(role==='Manager');
+  users.push({id,name,role,factories:[fScope],isAdmin:false,adminApproved:!isMgr && role==='Admin',perms});
   saveAll();
   const us=document.getElementById('userSelect');
-  if(us){us.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');us.value=currentUserId;}
+  if(us){us.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)}${u.role==='Manager'&&!u.adminApproved?' [Pending]':''}</option>`).join('');us.value=currentUserId;}
   render();
   pushNotif(currentUserId,`Added ${name} (${fScope}) to Custom Access list.`);
 }
@@ -1554,23 +2308,84 @@ function deleteUser(ui){
   if(currentUserId===u.id)currentUserId=users[0].id;
   saveAll();
   const us=document.getElementById('userSelect');
-  if(us){us.innerHTML=users.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');us.value=currentUserId;}
+  if(us){us.innerHTML=users.map(x=>`<option value="${x.id}">${esc(x.name)}${x.role==='Manager'&&!x.adminApproved?' [Pending]':''}</option>`).join('');us.value=currentUserId;}
   syncFactoryScopeForUser();
   render();
 }
 function togglePerm(ui,key,checked){users[ui].perms=users[ui].perms||{};users[ui].perms[key]=checked;saveAll();}
 function addMaster(k){const el=document.getElementById('m_'+k),v=(el.value||'').trim();if(!v)return;master[k].push(v);el.value='';saveAll();render();}
 
-function openScanModal(){openModal(`<div class="pagehead"><h2>Scan Tag / ID</h2><button class="btn secondary" onclick="closeModal()">✕</button></div><div style="display:flex;gap:8px"><input id="scanQ" placeholder="TAG-CIPL-1001 or 1001"><button class="btn green" onclick="const q=(document.getElementById('scanQ').value||'').trim().toLowerCase();const x=samples.find(s=>String(s.id)===q||s.tagId.toLowerCase()===q);if(!x)return alert('Not found');closeModal();openActionModal(x.id)">Open</button></div>`);}
-function openNotifModal(){const u=currentUser();const list=notifications.filter(n=>u.isAdmin||n.to===u.id);notifications.forEach(n=>{if(u.isAdmin||n.to===u.id)n.read=true});saveAll();renderNotifBadge();openModal(`<div class="pagehead"><h2>Alerts</h2><button class="btn secondary" onclick="closeModal()">✕</button></div>${list.map(n=>`<div class="check-box">${esc(n.text)}</div>`).join('')||'<div class="sub">No alerts.</div>'}`);}
+function openScanModal(){openModal(`<div class="pagehead"><h2>Scan Tag / ID</h2><button class="btn secondary" onclick="closeModal()">✕</button></div><div style="display:flex;gap:8px"><input id="scanQ" placeholder="e.g. TAG-CIPL-1001 or 1001"><button class="btn green" onclick="const q=(document.getElementById('scanQ').value||'').trim().toLowerCase();const x=samples.find(s=>String(s.id)===q||s.tagId.toLowerCase()===q);if(!x)return alert('Not found');closeModal();openActionModal(x.id)">Open</button></div>`);}
+function openNotifModal(){const u=currentUser();const list=notifications.filter(n=>isEffectiveAdmin(u)||n.to===u.id);notifications.forEach(n=>{if(isEffectiveAdmin(u)||n.to===u.id)n.read=true});saveAll();renderNotifBadge();openModal(`<div class="pagehead"><h2>Alerts</h2><button class="btn secondary" onclick="closeModal()">✕</button></div>${list.map(n=>`<div class="check-box">${esc(n.text)}</div>`).join('')||'<div class="sub">No alerts.</div>'}`);}
 function openModal(html){document.getElementById('dialog').innerHTML=html;document.getElementById('modal').classList.add('open')}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+function exportActivityExcel(){
+  const d=filteredSamples();
+  const baseHeaders=['ID','Tag ID','Factory','Requester','Buyer','Style Name','Style No','Category','Division','Season','Type','Wash','Size','Color','Fabric Composition','Qty','SMV','Requested Date','Due Date','Submission Date','Req-to-Sub Days','Review Status','Tracking Status','Current Stage','Merchant Comment','Coordinator Comment','TP Doc','TM Doc','P&S Doc','BW Doc','AW Doc','ER Doc'];
+  const stageHeaders=WORK_STAGES.flatMap(st=>[`${STAGE_LABELS[st]} Status`,`${STAGE_LABELS[st]} Owner`,`${STAGE_LABELS[st]} Start`,`${STAGE_LABELS[st]} End`,`${STAGE_LABELS[st]} Comment`]);
+  const headers=[...baseHeaders,...stageHeaders];
+
+  const colWidths=[8,17,10,14,14,20,13,15,10,10,12,8,10,11,21,8,8,13,13,15,11,13,13,14,22,22,17,17,17,17,17,17,...WORK_STAGES.flatMap(()=>[11,14,17,17,20])];
+
+  const keyName=(searchState.dateKey==='due'?'Due Date':(searchState.dateKey==='submit'?'Submit Date':'Req Date'));
+  const filterMeta=`Exported: ${localDateTimeISO()} | Rows: ${d.length} | Visibility: ${visibilityLabel()} | Date Filter (${keyName}): ${searchState.dateFrom||'All'} to ${searchState.dateTo||'All'}`;
+
+  const titleCells=['Global SampleHub — ONE PLATFORM FOR ALL SAMPLE ROOM',...Array(headers.length-1).fill('')];
+  const metaCells=[filterMeta,...Array(headers.length-1).fill('')];
+
+  const rows=[
+    {style:4,height:28,cells:titleCells},
+    {style:5,height:20,cells:metaCells},
+    {style:2,height:26,cells:headers},
+    ...d.map((x,idx)=>{
+      const subStr=getSubmissionDateStr(x);
+      const subDate=subStr?subStr.slice(0,10):'';
+      const days=calcReqToSubmissionDays(x.requestedDate,subStr);
+      const stStatus=computeTrackingStatus(x);
+      const revStatus=getReviewStatus(x);
+      const vals=[
+        x.id,x.tagId||'',x.factory||'',x.requester||'',x.buyer||'',x.style||'',x.styleNo||'',
+        x.category||'',x.division||'',x.season||'',x.type||'',x.washing||'',x.size||'',x.color||'',
+        x.fabricComposition||'',x.qty??'',x.smv??'',x.requestedDate||'',x.dueDate||'',subDate,
+        days===null?'':days,revStatus,stStatus,x.current||'',x.merchComment||'',x.coordComment||'',
+        x.docs?.mer?.tp||'',x.docs?.mer?.tm||'',x.docs?.ptn?.ps||'',x.docs?.qc?.bw||'',x.docs?.qc?.aw||'',x.docs?.qc?.er||'',
+        ...WORK_STAGES.flatMap(st=>{
+          const z=x.stages?.[st]||{};
+          return [z.status||'',z.responsible||'',z.startTime||'',z.endTime||'',z.comment||''];
+        })
+      ];
+      return {style:idx%2===0?0:3,height:20,cells:vals};
+    })
+  ];
+
+  const endCol=xlsxColLetter(headers.length);
+  const blob=buildXlsxBlob([{
+    name:'SampleHub_Report',
+    widths:colWidths,
+    rows,
+    merges:[`A1:${endCol}1`,`A2:${endCol}2`],
+    freezeRows:3
+  }]);
+
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Global_SampleHub_Report_${todayISO()}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function exportActivityCSV(){
-  const d=filteredSamples(),cols=['id','factory','requester','buyer','style','styleNo','type','size','color','fabricComposition','qty','smv','requestedDate','dueDate','current'];
-  const head=[...cols,'reviewStatus','status'];
-  const rows=d.map(x=>[...cols.map(k=>x[k]??''),getReviewStatus(x),computeTrackingStatus(x)]);
+  const d=filteredSamples(),cols=['id','factory','requester','buyer','style','styleNo','category','division','season','type','washing','size','color','fabricComposition','qty','smv','requestedDate','dueDate','current'];
+  const head=[...cols,'submissionDate','reqToSubDays','reviewStatus','status'];
+  const rows=d.map(x=>{
+    const subStr=getSubmissionDateStr(x);
+    const subDate=subStr?subStr.slice(0,10):'';
+    const days=calcReqToSubmissionDays(x.requestedDate,subStr);
+    return [...cols.map(k=>x[k]??''),subDate,days===null?'':days,getReviewStatus(x),computeTrackingStatus(x)];
+  });
   const csv=[head,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='Global_SampleHub_Activity_v8.csv';a.click();URL.revokeObjectURL(a.href);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='Global_SampleHub_Activity.csv';a.click();URL.revokeObjectURL(a.href);
 }
 init();
 </script>

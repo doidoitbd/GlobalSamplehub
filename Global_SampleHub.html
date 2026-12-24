@@ -120,6 +120,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:6px 7px;border-bottom:1p
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="modal" id="modal"><div class="dialog" id="dialog"></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const FACTORIES=['CIPL','EGMCL','PGCL','GTL','EGMCL-2','TGIPL'];
 const WORK_STAGES=['Pattern','Cutting','Sewing','BeforeWashQA','Washing','Finishing','FinalQA','Dispatch'];
@@ -2389,29 +2390,106 @@ function exportActivityCSV(){
 }
 init();
 
-/* Shared data: loads data.json from the same GitHub Pages folder */
-async function loadSharedData(){
+/* ===== Supabase shared database ===== */
+const SUPABASE_URL='https://pgspkatquljjmtmhvlwf.supabase.co';
+const SUPABASE_KEY='sb_publishable_Zgkd7KjOfBEd7hAA3-TmJg_2uH6mOee';
+let sb=null,cloudVersion=0,cloudReady=false,cloudLast='',cloudQueue=Promise.resolve(),cloudPending=0;
+
+function sharedData(){return JSON.stringify({samples,master,users,notifications});}
+
+const saveLocal=saveAll;
+saveAll=function(){
+  saveLocal();
+  if(!cloudReady)return;
+  const text=sharedData();
+  if(text===cloudLast)return;
+  cloudLast=text;
+  cloudPending++;
+  cloudQueue=cloudQueue.then(()=>pushCloud(text)).finally(()=>cloudPending--);
+};
+
+async function pushCloud(text){
+  if(!cloudReady)return;
   try{
-    const res=await fetch('./data.json',{cache:'no-store'});
-    if(!res.ok)return;
-    const p=await res.json();
-    if(!Array.isArray(p.samples)||!Array.isArray(p.users)||!p.master)return;
-    const stamp=p.exportedAt+'|'+p.samples.length;
-    if(localStorage.getItem('gsh_shared_stamp')===stamp)return;
-    if(samples.length && !confirm(`Shared data (${p.exportedAt}) is available. Replace this PC's data with it? Unexported changes on this PC will be lost.`))return;
-    const keepUser=currentUserId;
-    samples=p.samples;
-    master=Object.assign(structuredClone(DEFAULT_MASTER),p.master);
-    users=p.users;
-    notifications=Array.isArray(p.notifications)?p.notifications:[];
-    visibilityDays=p.visibilityDays||'15';
-    currentUserId=users.some(u=>u.id===keepUser)?keepUser:(users[0]?.id||'admin');
-    saveAll();
-    localStorage.setItem('gsh_shared_stamp',stamp);
-    init();
-  }catch(err){console.warn('Shared data not loaded:',err);}
+    const{data,error}=await sb.from('app_state')
+      .update({data:JSON.parse(text),version:cloudVersion+1})
+      .eq('id',1).eq('version',cloudVersion).select('version');
+    if(error)throw error;
+    if(!data.length){
+      cloudReady=false;
+      alert('Another PC saved first, so your last change was NOT saved online. The latest data will load now. Please make your change again.');
+      await pullCloud();
+      return;
+    }
+    cloudVersion=data[0].version;
+  }catch(err){
+    cloudLast='';
+    alert('Online save failed: '+err.message+'\nCheck the internet connection, then save again.');
+  }
 }
-loadSharedData();
+
+async function pullCloud(){
+  const{data,error}=await sb.from('app_state').select('data,version').eq('id',1).maybeSingle();
+  if(error)return alert('Could not load online data: '+error.message);
+  if(!data){
+    if(!confirm(`The online database is empty. Upload this PC's ${samples.length} styles to it?`))return;
+    const text=sharedData();
+    const res=await sb.from('app_state').insert({id:1,data:JSON.parse(text),version:1});
+    if(res.error)return alert('Upload failed: '+res.error.message);
+    cloudVersion=1;cloudLast=text;cloudReady=true;
+    return;
+  }
+  const p=data.data;
+  samples=p.samples;
+  master=Object.assign(structuredClone(DEFAULT_MASTER),p.master);
+  users=p.users;
+  notifications=p.notifications||[];
+  if(!users.some(u=>u.id===currentUserId))currentUserId=users[0].id;
+  cloudVersion=data.version;
+  cloudReady=false;
+  saveLocal();
+  init();
+  cloudLast=sharedData();
+  cloudReady=true;
+}
+
+function showLogin(){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#102b4e;display:grid;place-items:center';
+  d.innerHTML='<form style="background:#fff;color:#203047;padding:28px;border-radius:12px;display:grid;gap:10px;width:min(90vw,320px)"><b>Global SampleHub sign in</b><input type="email" placeholder="Email" required><input type="password" placeholder="Password" required><button type="submit">Sign in</button></form>';
+  document.body.appendChild(d);
+  d.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const[email,password]=[...d.querySelectorAll('input')].map(i=>i.value);
+    const{error}=await sb.auth.signInWithPassword({email,password});
+    if(error)return alert(error.message);
+    d.remove();
+    startSync();
+  };
+}
+
+async function startSync(){
+  await pullCloud();
+  setInterval(async()=>{
+    if(!cloudReady||cloudPending||document.getElementById('cloudNew'))return;
+    const{data}=await sb.from('app_state').select('version').eq('id',1).maybeSingle();
+    if(!data||cloudPending||data.version<=cloudVersion)return;
+    const b=document.createElement('button');
+    b.id='cloudNew';
+    b.textContent='New data available - click to load';
+    b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99998;padding:12px 16px;background:#1769aa;color:#fff;border:0;border-radius:8px;cursor:pointer';
+    b.onclick=async()=>{b.remove();await pullCloud();};
+    document.body.appendChild(b);
+  },30000);
+}
+
+(async()=>{
+  if(SUPABASE_URL.startsWith('PASTE'))return;
+  if(!window.supabase)return alert('Could not load Supabase. Changes will stay on this PC only.');
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const{data}=await sb.auth.getSession();
+  data.session?startSync():showLogin();
+})();
 </script>
 </body>
 </html>

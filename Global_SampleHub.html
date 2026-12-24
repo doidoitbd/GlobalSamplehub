@@ -781,12 +781,6 @@ async function createUniqueZipPackage(sampleObj,docMeta,files){
     fileNames.push(f.name);
   }
   const uploadedAt=localDateTimeISO();
-  const manifest=JSON.stringify({
-    zipName,folderPath,sampleId:sampleObj.id,styleNo:sampleObj.styleNo,
-    factory:sampleObj.factory,docCode:docMeta.code,docLabel:docMeta.label,
-    uploadedBy:currentUser().name,uploadedAt,files:fileNames
-  },null,2);
-  entries.push({name:'manifest.json',data:new TextEncoder().encode(manifest)});
   const blob=buildZipBlob(entries);
   const dataUrl=await new Promise(res=>{
     const r=new FileReader();
@@ -802,6 +796,7 @@ async function createUniqueZipPackage(sampleObj,docMeta,files){
     dataUrl
   };
   storageFolder[fullPath]=record;
+  if(cloudReady)await uploadFile(record);
   return record;
 }
 
@@ -1263,16 +1258,7 @@ function downloadDoc(id,group,key,label){
   if(!name)return alert(`${label} not uploaded yet.`);
   const code=key.toUpperCase();
   const fullPath=`storage/${x.factory}/${x.id}/${code}/${name}`;
-  const rec=storageFolder[fullPath];
-  if(rec?.dataUrl){
-    const a=document.createElement('a');a.href=rec.dataUrl;a.download=rec.zipName;a.click();
-    return;
-  }
-  const zipBlob=buildZipBlob([{
-    name:'manifest.json',
-    data:new TextEncoder().encode(JSON.stringify({sampleId:x.id,factory:x.factory,doc:label,zipName:name,folder:fullPath},null,2))
-  }]);
-  const a=document.createElement('a');a.href=URL.createObjectURL(zipBlob);a.download=name.endsWith('.zip')?name:`${name}.zip`;a.click();URL.revokeObjectURL(a.href);
+  downloadStored(fullPath);
 }
 
 function getActiveColumns(){
@@ -1634,7 +1620,7 @@ function openActionModal(id){
         }).join('')}</div>
         <div class="actions"><button class="btn" type="button" onclick="saveActionUploads(${x.id})">⬆ Build Unique ZIP &amp; Upload</button></div>
       `:'<div class="sub">Your account does not have upload permission for any document type. Ask Admin to enable it.</div>'}
-      ${folderFiles.length?`<div style="margin-top:10px"><div class="sub"><b>Storage Folder (storage/${esc(x.factory)}/${x.id}/)</b></div>${folderFiles.map(r=>`<div class="check-box" style="justify-content:space-between;align-items:center"><span><b>${esc(r.docCode)}</b> · ${esc(r.zipName)} <span class="sub">(${esc(r.files.join(', '))} · ${esc(r.uploadedAt)})</span></span><a class="doc-btn ready" href="${r.dataUrl}" download="${esc(r.zipName)}">ZIP</a></div>`).join('')}</div>`:''}
+      ${folderFiles.length?`<div style="margin-top:10px"><div class="sub"><b>Storage Folder (storage/${esc(x.factory)}/${x.id}/)</b></div>${folderFiles.map(r=>`<div class="check-box" style="justify-content:space-between;align-items:center"><span><b>${esc(r.docCode)}</b> · ${esc(r.zipName)} <span class="sub">(${esc(r.files.join(', '))} · ${esc(r.uploadedAt)})</span></span><a class="doc-btn ready" onclick="downloadStored('${esc(r.fullPath)}')">Download</a></div>`).join('')}</div>`:''}
     </div>
     ${canAssign?`<div class="panel"><h3>Assign Stage Task (Coordinator / Manager)</h3>
       <div class="formgrid">${WORK_STAGES.map(st=>{
@@ -2395,7 +2381,9 @@ const SUPABASE_URL='https://pgspkatquljjmtmhvlwf.supabase.co';
 const SUPABASE_KEY='sb_publishable_Zgkd7KjOfBEd7hAA3-TmJg_2uH6mOee';
 let sb=null,cloudVersion=0,cloudReady=false,cloudLast='',cloudQueue=Promise.resolve(),cloudPending=0;
 
-function sharedData(){return JSON.stringify({samples,master,users,notifications});}
+function sharedData(){const files={};
+  for(const[k,r]of Object.entries(storageFolder))if(r.cloud){const{dataUrl,...meta}=r;files[k]=meta;}
+  return JSON.stringify({samples,master,users,notifications,storageFolder:files});}
 
 const saveLocal=saveAll;
 saveAll=function(){
@@ -2445,6 +2433,8 @@ async function pullCloud(){
   users=p.users;
   notifications=p.notifications||[];
   if(!users.some(u=>u.id===currentUserId))currentUserId=users[0].id;
+  const waiting=Object.entries(storageFolder).filter(([,r])=>r.dataUrl&&!r.cloud&&samples.some(x=>x.id===r.sampleId));
+  storageFolder={...(p.storageFolder||{}),...Object.fromEntries(waiting)};
   cloudVersion=data.version;
   cloudReady=false;
   saveLocal();
@@ -2468,8 +2458,72 @@ function showLogin(){
   };
 }
 
+async function uploadFile(rec){
+  try{
+    const blob=await(await fetch(rec.dataUrl)).blob();
+    const{error}=await sb.storage.from('files').upload(rec.fullPath,blob,{contentType:'application/zip'});
+    if(error&&!/exists/i.test(error.message))throw error;
+    rec.cloud=true;
+    delete rec.dataUrl;
+    return true;
+  }catch(err){
+    alert('File '+rec.zipName+' was NOT uploaded online: '+err.message);
+    return false;
+  }
+}
+
+async function uploadPending(){
+  let n=0;
+  for(const r of Object.values(storageFolder))if(r.dataUrl&&!r.cloud&&await uploadFile(r))n++;
+  if(n)saveAll();
+}
+
+async function downloadStored(path){
+  const rec=storageFolder[path];
+  const name=path.split('/').pop();
+  let url=rec?.dataUrl;
+  if(!url){
+    if(!sb)return alert('This file is not on this device.');
+    const{data,error}=await sb.storage.from('files').download(path);
+    if(error)return alert('File not found online. Sign in on the PC that uploaded it, or upload it again.');
+    url=URL.createObjectURL(data);
+  }
+  const bytes=new Uint8Array(await(await fetch(url)).arrayBuffer());
+  const files=readStoredZip(bytes).filter(f=>f.name!=='manifest.json');
+  if(!files.length)return alert('No file was saved for this document. Please upload it again.');
+  if(files.length===1){
+    const fileName=(rec?.files?.[0]||files[0].name);
+    saveBlob(new Blob([files[0].data],{type:mimeFor(fileName)}),fileName);
+  }else saveBlob(buildZipBlob(files),name);
+}
+
+/* reads the uncompressed ZIPs made by buildZipBlob */
+function readStoredZip(b){
+  const v=new DataView(b.buffer,b.byteOffset,b.byteLength),out=[];
+  let o=0;
+  while(o+30<=b.length&&v.getUint32(o,true)===0x04034b50){
+    const size=v.getUint32(o+18,true),n=v.getUint16(o+26,true),start=o+30+n+v.getUint16(o+28,true);
+    out.push({name:new TextDecoder().decode(b.subarray(o+30,o+30+n)),data:b.subarray(start,start+size)});
+    o=start+size;
+  }
+  return out;
+}
+
+function mimeFor(name){
+  const types={pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel',csv:'text/csv',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'};
+  return types[name.split('.').pop().toLowerCase()]||'application/octet-stream';
+}
+
+function saveBlob(blob,fileName){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=fileName;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+
 async function startSync(){
   await pullCloud();
+  if(cloudReady)await uploadPending();
   setInterval(async()=>{
     if(!cloudReady||cloudPending||document.getElementById('cloudNew'))return;
     const{data}=await sb.from('app_state').select('version').eq('id',1).maybeSingle();
